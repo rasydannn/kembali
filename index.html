@@ -1,0 +1,3948 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bawa Aku kembali</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;700&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-ui: 'Nunito', sans-serif;
+            --font-book: 'Merriweather', serif;
+            --radius: 12px;
+            --transition-speed: 400ms;
+        }
+
+        /* --- THEME DEFINITIONS --- */
+        body {
+            --bg-start: #4a3b5c;
+            --bg-end: #2c213d;
+            --panel-bg: rgba(44, 33, 61, 0.6);
+            --panel-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f5eadd;
+            --text-secondary: #c9b8d3;
+            --text-book: #3d3543;
+            --accent-primary: #ffb385;
+            --accent-secondary: #e57373;
+            --book-page-bg: #fdf8f2; /* Warna kertas hangat */
+            --shadow-heavy: rgba(0, 0, 0, 0.25);
+            --highlight-bg: rgba(255, 179, 133, 0.2);
+        }
+        body.light-theme {
+            --bg-start: #f4e9d8;
+            --bg-end: #e9dccf;
+            --panel-bg: rgba(255, 255, 255, 0.6);
+            --panel-border: rgba(0, 0, 0, 0.1);
+            --text-primary: #5c4b3f;
+            --text-secondary: #8c7b70;
+            --text-book: #1f1f1f;
+            --accent-primary: #d98321;
+            --accent-secondary: #e6623c;
+            --book-page-bg: #ffffff;
+            --shadow-heavy: rgba(0, 0, 0, 0.1);
+            --highlight-bg: rgba(217, 131, 33, 0.15);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+    margin: 0;
+    background: var(--bg-start);
+    font-family: var(--font-ui);
+    color: var(--text-primary);
+    overflow-x: hidden;   /* biar tidak meluber ke samping */
+    overflow-y: auto;     /* aktifkan scroll ke bawah */
+    min-height: 100vh;    /* lebih fleksibel daripada height:100vh */
+}
+
+
+        .aurora-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: linear-gradient(165deg, var(--bg-start) 0%, var(--bg-end) 100%);
+        }
+        .aurora-bg::after {
+            content: ''; position: absolute; top: 50%; left: 50%; width: 120vw; height: 120vh;
+            background: radial-gradient(circle, var(--bg-aurora) 0%, transparent 50%);
+            transform: translate(-50%, -50%); animation: aurora-breathe 15s infinite ease-in-out;
+        }
+        @keyframes aurora-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(0.9); opacity: 0.8; } 50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } }
+
+        .app-container { display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 24px; height: 100%; }
+
+        .book-viewer {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 0; /* PERBAIKAN BUG UTAMA */
+        }
+        .viewer-header { display: flex; justify-content: space-between; align-items: center; }
+        .viewer-header h1 { margin: 0; font-size: 20px; }
+        .viewer-header p { margin: 4px 0 0 0; color: var(--text-secondary); font-size: 14px; }
+        
+        .book-canvas { flex: 1; display: grid; place-items: center; perspective: 2500px; }
+        .book { width: 90%; max-width: 900px; height: 90%; max-height: 640px; position: relative; transition: transform var(--transition-speed) ease; }
+        
+        .page {
+            position: absolute; width: 50%; height: 100%; top: 0;
+            background-color: var(--book-page-bg);
+            /* PENAMBAHAN TEKSTUR KERTAS */
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiGAAAANlBMVEUAAAD///+ZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZk3aM8OAAAAEXRSTlMAQMBgYGBgYDAwMDBgMDBgMEAwMMSRlwgAAADISURBVEjH7dTLCoAgEAVQb9ve/v/bjg0i9ICt853jA4ElQ+cOKz3m8Tl8w8j5iQCwjznO5/iBf4w8TjnOkx8bMHiPz+HzDxgoHufxSb4g/+N88sl/yP/x2/xG/oN/0S/xG/kP/nM/xS/kb/gP/4T/in8h/7j/4T/jv+B/3f9x/8b/gf9i/8f/B//l/sD/sv9j/8b/Af9u/wd/y/2F/zL/Yv/EfwH/bv+H/yH/Y//G/wcAj3M8h8+MEiPz+D075u46AT2sG/L3h0RUAAAAAElFTkSuQmCC');
+            color: var(--text-book);
+            border-radius: var(--radius);
+            box-shadow: 0 15px 50px var(--shadow-heavy);
+            transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1), box-shadow 0.5s;
+            display: flex;
+ }
+ .page-content {
+     padding: 40px;
+     overflow: auto;
+     -webkit-overflow-scrolling: touch; /* Performa scroll di iOS */
+     flex: 1; /* Mengisi ruang yang tersedia */
+     min-height: 0; /* Fix untuk flexbox scrolling */
+     font-family: var(--font-book);
+     line-height: 1.7;
+     text-align: justify;
+ }
+        .page-content.cover-page { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .page-content .meta { font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; font-family: var(--font-ui); text-align: left; }
+        .page-content .title { font-size: 24px; margin: 8px 0 16px 0; font-weight: 600; text-align: left;}
+        .page-content p { margin-bottom: 1em; }
+        
+        .page.left { left: 0; transform-origin: right; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+        .page.right { right: 0; transform-origin: left; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+        .page.flipped { transform: rotateY(180deg); box-shadow: 0 5px 20px var(--shadow-heavy); z-index: 10; }
+        .page.flipped.left { transform: rotateY(-180deg); }
+
+        .book[data-layout="single"] .page.left { display: none; }
+        .book[data-layout="single"] .page.right { width: 100%; }
+
+        .viewer-controls { display: flex; justify-content: center; align-items: center; gap: 12px; }
+        .btn { background: none; border: 1px solid var(--panel-border); color: var(--text-secondary); padding: 10px 16px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn:hover { background: var(--panel-border); color: var(--text-primary); }
+        .btn svg { width: 16px; height: 16px; }
+
+        .dashboard {
+    background: var(--panel-bg);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;          /* tingginya tetap penuh layar */
+    position: sticky;       /* tetap di tempat saat scroll */
+    top: 0;                 /* menempel di atas */
+    overflow: hidden;       /* agar konten yang panjang tersembunyi */
+}
+
+/* biarkan bagian daftar isi di-scroll */
+#toc-list {
+    overflow-y: auto;
+    flex: 1;
+    max-height: calc(100vh - 160px); /* sisakan ruang untuk header dan tab */
+    padding-right: 8px;              /* biar scrollbar tidak nabrak teks */
+}
+
+        .tab-buttons { display: flex; gap: 8px; border-bottom: 1px solid var(--panel-border); margin-bottom: 16px; }
+        .tab-btn { padding: 12px 16px; cursor: pointer; color: var(--text-secondary); position: relative; border: none; background: none; font-size: 14px; font-weight: bold; font-family: var(--font-ui); }
+        .tab-btn.active { color: var(--text-primary); }
+        .tab-btn.active::after { content: ''; position: absolute; bottom: -1px; left: 0; right: 0; height: 2px; background: var(--accent-primary); }
+        
+        .tab-content { display: none; flex: 1; flex-direction: column; gap: 16px; min-height: 0; }
+        .tab-content.active { display: flex; }
+        
+        #toc-list {
+            overflow: auto;
+            flex: 1;
+        }
+        .toc-item { padding: 12px; border-radius: 10px; cursor: pointer; transition: background-color 0.2s; }
+        .toc-item:hover { background: rgba(255,255,255,0.05); }
+        .toc-item.active { background: linear-gradient(90deg, rgba(255, 201, 133, 0.1), transparent); }
+        .toc-item strong { display: block; }
+        .toc-item span { font-size: 13px; color: var(--text-secondary); }
+        #toc-search { width: 100%; padding: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border); color: var(--text-primary); border-radius: 8px; }
+
+        #note-list { flex: 1; overflow: auto; }
+        .note-item { background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px; margin-bottom: 10px; }
+        .note-item .meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; }
+        #note-input { width: 100%; height: 120px; background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border); color: var(--text-primary); border-radius: 8px; padding: 10px; resize: none; }
+
+        .setting { display: flex; justify-content: space-between; align-items: center; }
+        .setting label { font-weight: bold; }
+        .setting-group { display: flex; gap: 8px; }
+        .setting-btn { background: rgba(0,0,0,0.2); border: 1px solid var(--panel-border); padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+        .setting-btn.active { background: var(--accent-primary); color: #000; border-color: var(--accent-primary); }
+
+        @media (max-width: 1200px) {
+            .app-container { grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+            .dashboard { max-height: 40vh; }
+        }
+
+        /* --- MOBILE UI --- */
+        .mobile-ui { 
+            display: none; 
+        }
+
+        @media (max-width: 768px) {
+            .app-container { 
+                display: flex; 
+                flex-direction: column; 
+                padding: 16px; 
+                padding-bottom: 80px; /* Memberi ruang untuk toolbar bawah */ 
+            }
+            .dashboard { 
+                display: none; /* Sembunyikan dashboard desktop */ 
+            } 
+            .viewer-controls { 
+                display: none; /* Sembunyikan kontrol desktop */ 
+            }
+            
+            .book { 
+                width: 100%; 
+                height: 100%; 
+                max-height: none; 
+            }
+            .page-content { 
+                padding: 24px; 
+            }
+            .page-content .title { 
+                font-size: 20px; 
+            }
+            
+            .mobile-ui { display: none; }
+        /* --- GANTI SELURUH BLOK @media LAMA ANDA DENGAN YANG INI --- */
+        @media (max-width: 768px) {
+            .app-container { 
+                display: flex; 
+                flex-direction: column; 
+                padding: 16px; 
+                padding-bottom: 80px; /* Memberi ruang untuk toolbar bawah */ 
+            }
+            .dashboard, .viewer-controls { 
+                display: none; /* Sembunyikan elemen desktop */ 
+            }
+            
+            .book { 
+                position: relative; /* Reset untuk mobile */
+                width: 100%; 
+                height: 100%; 
+                max-height: none; 
+            }
+
+            .page {
+                /* Ini adalah perbaikan paling krusial */
+                position: relative !important; /* Paksa posisi menjadi normal */
+                width: 100% !important;      /* Paksa lebar menjadi penuh */
+                height: 100% !important;
+                display: block;
+                left: auto;
+                right: auto;
+                border-radius: var(--radius);
+                transform: none !important; /* Hapus semua efek 3D di mobile */
+            }
+
+            .page-content { padding: 24px; }
+            .page-content .title { font-size: 20px; }
+            
+            .mobile-ui { display: block; }
+            .mobile-toolbar {
+                position: fixed; bottom: 0; left: 0; width: 100%;
+                background: var(--panel-bg); 
+                backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+                border-top: 1px solid var(--panel-border);
+                display: flex; justify-content: space-around; align-items: center;
+                padding: 8px 0; z-index: 1001;
+            }
+            .mobile-toolbar .btn { 
+                flex-direction: column; font-size: 12px; padding: 6px; gap: 4px;
+            }
+            
+            .mobile-panel {
+                position: fixed; bottom: 0; left: 0; width: 100%;
+                height: 70vh; background: var(--bg-end);
+                transform: translateY(100%);
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                z-index: 1000;
+                border-top-left-radius: var(--radius);
+                border-top-right-radius: var(--radius);
+                padding: 20px; display: flex; flex-direction: column;
+            }
+            .mobile-panel.active { transform: translateY(0); }
+            .mobile-panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-shrink: 0; }
+            .mobile-panel-header h2 { margin: 0; font-size: 18px; color: var(--text-primary); }
+            .mobile-panel-content { flex: 1; min-height: 0; overflow-y: auto; }
+            .layout-setting { display: none; }
+        }
+        }
+    </style>
+</head>
+<body class="light-theme">
+
+    <div class="aurora-bg"></div>
+
+    <div class="app-container">
+        <main class="book-viewer">
+            <div class="viewer-header">
+                <div>
+                    <h1 id="book-title">Bawa Aku Kembali</h1>
+                    <p id="current-chapter-title">Bab 1 - Gen Z</p>
+                </div>
+            </div>
+
+            <div class="book-canvas">
+                <div class="book" id="book" data-layout="double">
+                    <div class="page left" id="page-left">
+                        <div class="page-content" id="left-content"></div>
+                    </div>
+                    <div class="page right" id="page-right">
+                        <div class="page-content" id="right-content"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="viewer-controls">
+                <button class="btn" id="prev-btn">
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+                    Sebelumnya
+                </button>
+                <div id="page-indicator" style="color: var(--text-secondary); min-width: 60px; text-align: center;">1 / 13</div>
+                <button class="btn" id="next-btn">
+                    Selanjutnya
+                    <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+                </button>
+            </div>
+        </main>
+
+        <aside class="dashboard">
+            <div class="tab-buttons">
+                <button class="tab-btn active" data-tab="tab-toc">Daftar Isi</button>
+                <button class="tab-btn" data-tab="tab-notes">Catatan</button>
+                <button class="tab-btn" data-tab="tab-settings">Pengaturan</button>
+            </div>
+
+            <div id="tab-toc" class="tab-content active">
+                <input type="search" id="toc-search" placeholder="Cari bab...">
+                <div id="toc-list"></div>
+            </div>
+
+            <div id="tab-notes" class="tab-content">
+                <h3 style="margin:0" id="notes-title">Catatan untuk Bab 1</h3>
+                <div id="note-list"></div>
+                <textarea id="note-input" placeholder="Tulis catatanmu di sini..."></textarea>
+                <button class="btn" id="save-note" style="align-self: flex-end;">Simpan Catatan</button>
+            </div>
+            
+            <div id="tab-settings" class="tab-content">
+                <div class="setting">
+                    <label>Ukuran Font</label>
+                    <div class="setting-group">
+                        <button class="setting-btn" data-action="font-decrease">A-</button>
+                        <button class="setting-btn active" data-action="font-reset">Normal</button>
+                        <button class="setting-btn" data-action="font-increase">A+</button>
+                    </div>
+                </div>
+                 <div class="setting">
+                    <label>Mode Baca</label>
+                    <div class="setting-group">
+                        <button class="setting-btn" data-action="layout-single">Satu Halaman</button>
+                        <button class="setting-btn active" data-action="layout-double">Dua Halaman</button>
+                    </div>
+                </div>
+                 <div class="setting">
+                    <label>Tema</label>
+                    <div class="setting-group">
+                        <button class="setting-btn active" data-action="theme-light">Fajar</button>
+                        <button class="setting-btn" data-action="theme-dark">Senja</button>
+                    </div>
+                </div>
+                 <div class="setting">
+                    <label>Ekspor</label>
+                    <div class="setting-group">
+                        <button class="btn" id="download-chapter">Unduh Bab Ini (.txt)</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <div class="mobile-ui">
+        <div class="mobile-toolbar"><button class="btn" id="mobile-prev-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg></button><button class="btn" data-panel="toc">Daftar Isi</button><button class="btn" data-panel="notes">Catatan</button><button class="btn" data-panel="settings">Atur</button><button class="btn" id="mobile-next-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg></button></div>
+        <div class="mobile-panel" id="mobile-panel"><div class="mobile-panel-header"><h2 id="mobile-panel-title">Daftar Isi</h2><button class="btn" id="close-panel-btn">Tutup</button></div><div class="mobile-panel-content" id="mobile-panel-content"></div></div>
+    </div>
+
+    <script>
+        const chapters = [
+            {id: 0, title: '', meta: '', content: `<div style="text-align:center; padding-top:30px;"><h1>Bawa Aku Kembali</h1><p></p><h3>oleh Riyadh Rasydan</h3></div>`},
+            {id: 1, title: 'Ketika Tangan Orangtua Masing Menggandeng', meta: 'Bab 1', content: `
+            Benar, mungkin aku memang tak ingat momen ketika tangan ayahku menggendongku sesaat setelah aku lahir. Aku tak tahu bagaimana rasanya tubuh mungilku dibalut kehangatan yang belum mengenal apa pun selain kasih. Benar, aku tak lagi bisa merasakan detak dada yang dulu jadi irama pertama yang kudengar. Dan benar, ingatanku tentang masa kecil sudah memudar—seolah waktu mencucinya perlahan, meninggalkan hanya serpihan samar yang kadang muncul di ujung tidur.
+
+            Aku juga benar-benar terlambat menyadari, bahwa kasih sayang orang tuaku tak pernah hilang—hanya berganti bentuk. Saat aku kecil, cinta itu diwujudkan lewat dekapan, nyanyian, dan piring kecil berisi nasi yang disuapkan. Kini, cinta itu hadir dalam kalimat yang terdengar seperti teguran, dalam diam yang penuh makna, dalam tatapan yang mungkin terlihat dingin, tapi sesungguhnya hangat dan takut kehilangan.
+
+            Dulu aku tak paham, dan sampai sekarang pun, terkadang aku masih belajar memahaminya.
+
+            Aku baru benar-benar menyadari semuanya ketika kembali duduk bersama mereka.
+
+            Ayah bercerita, “Dulu ibumu melonjak kegirangan melihat langkah pertamamu.”
+
+            Lalu ibu menyahut, “Ayahmu menitikkan air mata hanya karena melihat kayuhan pertamamu tanpa genggaman darinya.”
+
+            Aku tersenyum, tapi dalam hati terasa getir. Sekuat apa pun aku mencoba, aku tak bisa mengingat rasanya. Aku hanya bisa membayangkannya—seolah menonton film yang pernah kuperankan, tapi tak kuingat sama sekali adegannya.
+
+            Andai aku bisa, aku ingin kembali ke hari-hari itu. Sekadar untuk merasakan bagaimana rasanya dicintai tanpa aku harus tahu caranya membalas.
+
+            Kini rambut mereka telah memutih. Kulitnya mulai berkerut, tubuhnya pelan-pelan membungkuk.
+
+            Untuk berjalan pun, mereka perlu tongkat penopang.
+
+            Dua tangan yang dulu tak pernah lepas mendekap tubuhku, kini perlahan melepas.
+
+            Bukan karena usia semata, bukan pula karena mereka tak ingin,
+
+            melainkan karena mereka tahu—aku telah cukup besar untuk berjalan sendiri.
+
+            Mereka percaya aku bisa, sama seperti dulu aku percaya mereka tak akan pernah pergi.
+
+            Tapi, Ayah... Ibu... sekuat apa pun aku sekarang, aku masih ingin tangan-tangan lembut itu kembali memelukku, menuntunku menyeberang, atau sekadar mengelus kepalaku saat dunia terasa terlalu ramai.
+
+            Kalianlah yang mengajarkanku berjalan,
+
+            yang membuatku berani mengayuh,
+
+            yang menuntunku untuk mengerti,
+
+            dan yang pertama kali membuatku merasakan arti kehilangan.
+
+            Aku bukan manja. Aku bukan cengeng.
+
+            Aku hanya ingin, untuk sekali saja, kembali merasakan dekapan itu—sebelum waktu benar-benar menghapus kesempatan.
+
+            Apakah itu mungkin, Yah? Bu?
+
+            Kini, mungkin bukan lagi tugas kalian untuk menuntunku.
+
+            Kini giliranku menuntun kalian.
+
+            Kalian memang tak pernah meminta, tapi ini adalah pilihanku—bentuk cintaku yang mungkin juga sulit kalian mengerti.
+
+            Ragaku masih kuat, pikiranku masih jernih.
+
+            Dua hal sederhana itu cukup bagiku untuk menjaga kalian,
+
+            hingga kelak Tuhan memanggil dua kekasih-Nya pulang.
+
+            Dan ketika hari itu tiba, aku berjanji tak akan menangis karena kehilangan,
+
+            tapi karena rasa syukur: telah dilahirkan, dibesarkan, dan dicintai oleh kalian.
+
+            Aku berjanji akan melepaskannya dengan doa yang paling tenang,
+
+            akan mengantarkan kalian menuju peristirahatan terakhir,
+
+            agar kalian bisa bertemu dengan cinta yang selama ini kalian rindukan—termasuk aku,
+
+            yang akan selalu menunggu di dalam doa.
+
+            Terima kasih, Ayah.
+
+            Terima kasih, Ibu.
+
+            Untuk setiap genggaman yang pernah menuntunku,
+
+            dan untuk cinta yang tak pernah benar-benar melepas.`}, 
+
+            {id: 1, title: 'Weekend Kala Ayah Menyetel Lagu', meta: 'Bab 2', content: `
+           Weekend telah tiba—dua hari yang paling dinanti oleh seluruh penghuni semesta.
+
+           Udara pagi terasa sejuk, burung-burung berkicau seperti orkestra kecil di langit.
+
+           Dan seperti biasa, ayah datang dengan langkah tenangnya, membawa sebuah speaker tua dan senyum di wajahnya.
+
+           Lalu, terdengarlah suara yang memenuhi seisi rumah: lagu-lagu lawas yang mungkin hanya dia yang tahu.
+
+           Kadang Iwan Fals, kadang Ebiet G. Ade, kadang Nike Ardilla—kadang juga lagu yang bahkan tak bisa kutemukan di Spotify.
+
+           Meski dunia sudah dipenuhi lagu modern dengan ritme cepat dan lirik yang puitis, ayah tetap setia pada lagu-lagu jadulnya.
+
+           Ia menyetelnya dengan volume yang, jujur saja, melawan logika tetangga.
+
+           Suara gitar dan serulingnya bisa terdengar sampai ujung gang, dan aku yang baru bangun sering menggerutu,
+
+           “Yah, kecilin dikit dong…”
+
+           Tapi ayah hanya tersenyum, seolah berkata,
+
+           “Lagu yang bagus itu harus terdengar sampai hati orang.”
+
+           Dulu aku tak mengerti.
+
+           Bagiku, lagu-lagu itu aneh—liriknya seperti cerita panjang tanpa rima, musiknya berubah-ubah, nadanya kadang mendayu, kadang berteriak.
+
+           Sangat berbeda dengan lagu-lagu modern yang kuanggap lebih keren dan berjiwa muda.
+
+           Kadang aku ingin menegur ayah dengan keras, tapi setiap kali kulihat wajahnya yang tenang menikmati musiknya, niat itu menguap begitu saja.
+
+           Kini, waktu sudah berlalu.
+
+           Entah sejak kapan, rumah itu tak lagi bergema oleh suara lagu ayah.
+
+           Speaker tuanya diam di pojok ruang tamu, berdebu tapi masih berdiri tegak.
+
+           Padahal kini teknologi semakin mudah—lagu-lagu jadul itu bisa diputar dari mana saja, kapan saja.
+
+           Tapi tidak ada lagi pagi dengan suara musik dari ayah.
+
+           Dan anehnya, justru di tengah kesunyian itu, aku mulai merindukan kebisingan yang dulu kuanggap mengganggu.
+
+           Sekarang aku tinggal jauh darinya.
+
+           Suatu sore, entah kenapa, aku mencari lagu-lagu yang dulu sering ia putar.
+
+           Satu per satu kusimpan dalam sebuah playlist yang kuberi nama “Lagu Ayah.”
+
+           Saat aku menekan tombol play, dunia seakan berhenti sejenak.
+
+           Suara Ebiet G. Ade yang mendayu perlahan membawaku pulang ke masa itu—
+
+           masa di mana aroma kopi dan sabun mandi bercampur di udara pagi,
+
+           masa di mana aku melihat punggung ayah duduk di kursi rotan sambil bersenandung pelan.
+
+           Barulah aku mengerti.
+
+           Lagu-lagu itu bukan sekadar musik.
+
+           Itu adalah cara ayah bercerita—tentang hidup, tentang kehilangan, tentang cinta, dan tentang masa yang terus berjalan tanpa menunggu.
+
+           Lirik yang dulu kuanggap absurd ternyata lebih jujur dari lagu-lagu cinta masa kini.
+
+           Nada yang dulu kuanggap aneh ternyata menyimpan makna yang tak bisa dijelaskan dengan kata-kata.
+
+           Kini, setiap pagi di kamar kos, aku menyalakan playlist itu.
+
+           Volume-nya tak sebesar milik ayah, tapi cukup untuk membuat udara pagi terasa akrab.
+
+           Dan setiap kali nada-nada itu mengalun, bayangan ayah hadir di kepala: duduk di teras rumah, memejamkan mata, tersenyum kecil, mungkin sambil menepuk-nepuk paha mengikuti irama.
+
+           Aku ingin, untuk sekali lagi saja, duduk bersamanya di teras rumah itu.
+
+           Mendengar lagu-lagu yang dulu kuanggap berisik, tapi kini justru terasa seperti doa.
+
+           Aku ingin berterima kasih padanya—karena lewat lagu-lagu itu, ia mengajariku tentang cara menikmati hidup,
+
+           dan tentang rindu yang bisa disembuhkan hanya dengan musik. 
+
+`},
+            {id: 1, title: 'Suara Ibu Dari Dapur', meta: 'Bab 3', content: `
+            
+            Pagi itu, belum genap pukul enam,
+
+            tapi sudah terdengar suara yang menandakan hari baru dimulai.
+
+            Bunyi piring beradu.
+
+            Suara wajan bertemu minyak panas.
+
+            Bau bawang goreng mulai memenuhi rumah.
+
+            Dan di antara semua suara itu,
+
+            ada satu yang paling menenangkan:
+
+            suara ibu dari dapur.
+
+            “Airnya udah mendidih!”
+
+            “Jangan lupa sarapan dulu!”
+
+            “Bangunin adikmu!”
+
+            Kalimat-kalimat itu dulu sering lewat begitu saja,
+
+            kadang malah bikin kesal.
+
+            Tapi kini, setelah semua berganti alarm ponsel dan notifikasi layar,
+
+            barulah aku sadar —
+
+            suara ibu dari dapur adalah tanda kehidupan yang paling hangat yang pernah ada.
+
+            Dulu, aku sering pura-pura belum bangun hanya agar bisa mendengar suara itu lebih lama.
+
+            Entah kenapa, suara ibu dari dapur selalu terasa seperti pelukan yang tak kelihatan —
+
+            menenangkan bahkan sebelum aku membuka mata.
+
+            Sekarang, aku terbangun di tempat yang jauh.
+
+            Dapurku sendiri sepi.
+
+            Tak ada suara piring, tak ada seruan memanggil nama.
+
+            Yang ada hanya suara air dari dispenser dan desis kompor yang asing.
+
+            Sunyi, tapi juga jujur —
+
+            menyadarkanku bahwa aku sudah benar-benar dewasa.
+
+            Kadang, saat iseng masak mie instan di malam hari,
+
+            aku terdiam sejenak,
+
+            mendengarkan bunyi air mendidih, berharap suara itu berubah jadi panggilan ibu.
+
+            Tentu tidak pernah terjadi.
+
+            Tapi di kepala, aku bisa mendengar samar-samar suaranya —
+
+            “Udah makan? Jangan telat tidur. Jangan kerja terus.”
+
+            Suara yang dulu sering kuanggap cerewet,
+
+            kini jadi musik yang paling kurindukan.
+
+            Dan kalau nanti Tuhan memberiku waktu untuk pulang lebih cepat,
+
+            aku tak ingin langsung duduk di ruang tamu,
+
+            atau rebahan di kamar.
+
+            Aku cuma ingin berdiri sebentar di dapur,
+
+            diam,
+
+            dan mendengarkan lagi suara itu —
+
+            suara ibu dari dapur,
+
+            suara yang membuat rumah benar-benar terasa seperti rumah
+
+`},
+            {id: 1, title: 'Waktu Listrik Padam', meta: 'Bab 4', content: `
+           Jetrek!
+
+           Adik yang sedang belajar di kamar langsung berteriak,
+
+           “Yah, Bu! Mati lampu! Aku takut!”
+
+           Kakak yang sedang bermain ponsel kaget, cahaya yang tersisa hanya dari layar yang mulai meredup.
+
+           Ayah bergegas menuju meteran listrik, memeriksa seolah-olah dari situ semua masalah dunia bisa selesai.
+
+           Ibu keluar rumah, berjalan ke rumah tetangga sambil bertanya,
+
+           “Listrik rumahmu padam juga, Bu?”
+
+           Padahal, hanya listrik yang padam. Tapi entah kenapa, seluruh kampung seperti baru saja keluar dari goa.
+
+           “Ah, PLN gimana sih.”
+
+           “Orang lagi asik-asik malah mati.”
+
+           “Dasar PLN A**...”
+
+           Begitulah nasib PLN — saat menyala tak pernah dipuji, saat padam langsung dimaki.
+
+           Ayah dan ibu gelisah, banyak pekerjaan yang belum selesai, sulit menuntaskannya dalam gelap.
+
+           Adik mulai merengek.
+
+           “Kak, ambilin lilin dong.”
+
+           Kakak mencari ke dapur dengan senter ponsel, menyorot setiap sudut yang terasa asing di bawah cahaya kecil.
+
+           “Yah, cuma ada satu, Mak,” katanya.
+
+           Lilin itu diletakkan di meja ruang tamu. Satu-satunya sumber cahaya di rumah.
+
+           Perlahan, semua berkumpul di sekitarnya.
+
+           Awalnya canggung.
+
+           Suara jangkrik terdengar nyaring, anjing menyalak di kejauhan, udara malam menempel di kulit.
+
+           Tapi lalu, seseorang mulai bercerita — seadanya, tentang hal-hal remeh, tentang masa kecil, atau bahkan tentang gosip di kompleks.
+
+           Tawa kecil muncul. Suasana jadi hidup.
+
+           Anak-anak keluar rumah, bertemu dengan tetangga.
+
+           Ada yang menelusuri jalan gelap dengan senter,
+
+           ada yang menakut-nakuti teman dengan topeng seadanya,
+
+           ada yang duduk di pinggir jalan sambil mengobrol tentang apa pun yang terlintas di kepala.
+
+           Para ibu pun berkumpul di satu rumah,
+
+           saling bercerita, kadang tertawa, kadang berbisik pelan — yah, bisa ditebak, topiknya tak jauh-jauh dari gosip ringan.
+
+           Dan para bapak?
+
+           Ada yang sudah terlelap di kursi,
+
+           ada yang melamun di teras sambil merokok,
+
+           dan ada pula yang berangkat ke kantor PLN, dengan semangat seperti hendak menuntut keadilan semesta.
+
+           Dua jam berlalu. Listrik belum juga menyala.
+
+           Satu per satu mulai kembali ke rumah.
+
+           Ada yang takut dengan gelap, ada yang tak bisa tidur karena panas, dan ada yang terjaga hanya karena terlalu tenang.
+
+           Hingga akhirnya, mata mulai berat.
+
+           Mereka pun tertidur, ditemani cahaya lilin yang perlahan habis.
+
+           Pagi tiba.
+
+           Cahaya matahari masuk lewat jendela,
+
+           dan kipas angin kembali berputar.
+
+           Listrik sudah menyala.
+
+           Namun, ada rasa kecil yang ikut menyala di dada —
+
+           rasa hangat dari sebuah malam gelap,
+
+           yang tanpa sengaja mempertemukan mereka kembali.
+
+`},
+            {id: 1, title: 'Tidur Siang Yang Dulu Bagai Sebuah Siksaan', meta: 'Bab 5', content: `
+             “Mak, Entong mau main sama temen!”
+“Main sama temen?”
+“Iya, Mak!”
+“Tidur dulu sana, nanti sore baru main.”
+“Ngga mau, Mak, maunya sekarang!”
+“Et ya bocah, kalo dibilangin nurut napa!”
+“Tapi Entong udah janjian sama Asep sekarang, Mak…”
+“Ngga mau tau, tidur dulu lu!”
+
+Dan seperti itu lah setiap hari terjadi—pertarungan abadi antara keinginan bermain dan perintah tidur siang.
+
+Ada yang akhirnya beneran tidur karena pasrah.
+
+Ada yang pura-pura tidur tapi diam-diam memainkan ujung bantal.
+
+Ada yang cuma rebahan, menatap langit-langit sambil menghitung detik sampai boleh keluar rumah.
+
+Dan tentu, ada yang nekat kabur pelan-pelan lewat pintu belakang, berharap ibu tak menyadari hilangnya sepasang sandal di teras.
+
+Bagi kita waktu itu, tidur siang terasa seperti hukuman tanpa alasan.
+
+“Ngapain sih tidur siang? Nggak guna banget,” begitu pikir kita, sambil menatap teman-teman yang terdengar masih tertawa di luar sana.
+
+Sementara kita hanya bisa berbaring di kamar, memeluk guling, menahan rindu pada bola plastik dan suara sandal yang berlarian di jalanan.
+
+Lucunya, waktu berjalan cepat sekali.
+
+Sekarang, yang dulu kita anggap siksaan justru jadi kemewahan.
+
+Kita berandai-andai bisa tidur siang tanpa merasa bersalah, tanpa dikejar deadline, tanpa pikiran yang riuh.
+
+Dulu kita memohon agar mata tak mengantuk, sekarang kita memohon agar bisa tidur walau lima belas menit saja.
+
+Dan mungkin di titik ini, kita sadar —
+
+hidup memang punya selera humor yang aneh:
+
+dulu kita melawan tidur, sekarang kita mengejarnya.
+
+Oh, sungguh kasihan… tapi lucunya, kita justru kasihan pada diri sendiri. 
+ 
+`},
+            {id: 1, title: 'Ketika Do’a Masih Sesederhana itu', meta: 'Bab 6', content: `
+            “Ya Tuhan, aku ingin mainan itu.”
+“Ya Tuhan, semoga besok nggak hujan biar bisa main.”
+“Ya Tuhan, semoga aku punya uang supaya bisa jajan.”
+
+Dulu, doa terdengar sesederhana itu.
+
+Kita belum tahu maknanya, belum paham betapa agungnya berbicara dengan Tuhan.
+
+Yang kita tahu, doa adalah cara tercepat agar keinginan kita dikabulkan.
+
+Sesimpel itu.
+
+Kini, semuanya berubah drastis.
+
+Doa tidak lagi berisi keinginan kecil,
+
+tapi menjadi tempat bersandar dari segala penat dan ketakutan.
+
+Kita berdoa supaya tetap waras.
+
+Berdoa agar uang cukup sampai akhir bulan.
+
+Berdoa agar hati kuat dan tidak menyerah.
+
+Berdoa untuk kesehatan, untuk pekerjaan, untuk keluarga,
+
+untuk hal-hal yang dulu bahkan tak pernah terpikirkan.
+
+Berdoa semoga ujian tidak terlalu berat.
+
+Berdoa agar dicukupkan rezeki.
+
+Berdoa supaya semua orang di rumah baik-baik saja.
+
+Berdoa agar hari esok tidak lebih sulit dari hari ini.
+
+Berdoa... berdoa... berdoa...
+
+Saking banyaknya kebutuhan,
+
+kadang kita lupa berdoa untuk keinginan kita sendiri.
+
+Saking banyaknya doa,
+
+kadang kita justru lupa berdoa.
+
+Saking seringnya berdoa,
+
+kadang kita merasa lelah untuk berdoa.
+
+Dan saking seringnya lupa berdoa,
+
+kadang tanpa sadar kita menjadi sombong di hadapan-Nya —
+
+seolah semua yang kita miliki adalah hasil kerja kita sendiri.
+
+Padahal,
+
+Tuhan tetap mendengar,
+
+bahkan saat doa itu hanya terlintas samar di hati yang letih.
+
+Dan mungkin, di antara jutaan doa yang pernah kita ucapkan,
+
+yang paling tulus justru adalah doa sederhana yang dulu kita panjatkan saat kecil:
+
+yang tanpa beban, tanpa syarat, tanpa takut,
+
+hanya karena kita percaya,
+
+bahwa Tuhan pasti mendengar.  
+
+            `},
+            {id: 1, title: 'HKetika Uang Seribu Masih Berarti', meta: 'Bab 7', content: `
+            Uang seribu.
+Sekarang?
+Nggak sampai cukup buat parkir, bahkan kadang nggak dilirik sama kasir.
+
+Tapi dulu…
+
+Uang seribu itu segalanya.
+
+Dengan uang seribu, kita bisa jadi raja kecil di warung depan sekolah.
+
+Bisa beli permen tiga biji,
+
+es lilin rasa kacang hijau,
+
+atau mie lidi yang dijual di plastik kecil tapi pedasnya kayak dosa.
+
+Uang seribu bisa menukar rasa haus, lapar, dan bosan.
+
+Bisa bikin kita dan teman-teman berdiskusi serius di warung,
+
+“mending beli ciki satu, dibagi lima,”
+
+atau “beli es dua, biar bisa ganti-gantian nyedot.”
+
+Kadang, uang seribu itu datang dari hasil perjuangan juga.
+
+Nemu koin di bawah kasur,
+
+dikasih nenek karena disuruh beli sabun tapi kembalinya disuruh ambil,
+
+atau hasil dari bantu nyapu halaman.
+
+Nilainya kecil, tapi rasanya besar —
+
+karena itu hasil kerja keras kita sendiri.
+
+Uang seribu juga bisa jadi simbol kekompakan.
+
+Lima orang patungan seribu-seribu buat beli mainan di kantin sekolah.
+
+Satu orang yang nggak punya uang tetap dibelikan.
+
+Dan nggak ada yang hitung-hitungan,
+
+nggak ada yang minta ganti rugi.
+
+Sekarang?
+
+Uang seribu tercecer aja di meja kerja,
+
+nggak ada yang peduli.
+
+Kalau jatuh pun, jarang ada yang repot membungkuk buat ambil.
+
+Padahal dulu, kalau uang seribu jatuh ke got,
+
+kita rela jongkok, ngais-ngais air, bahkan buka tutup saluran cuma biar ketemu.
+
+Lucunya, waktu itu kita sering merengek ke orangtua,
+
+“Ma, nambah dong, seribu nggak cukup.”
+
+Dan sekarang, setelah uang bertambah banyak,
+
+justru yang terasa kurang bukan lagi uangnya — tapi rasa cukupnya.
+
+Dulu, uang seribu bisa beli kebahagiaan kecil yang nyata.
+
+Sekarang, uang sejuta pun belum tentu bisa menebus rasa yang sama. 
+
+`},
+            {id: 1, title: 'Ketika Halaman Rumah Masih Luasan', meta: 'Bab 8', content: `
+           Dulu, rumah tidak perlu besar untuk terasa lega.
+
+           Yang penting, halamannya luas.
+
+           Tempat di mana rumput tumbuh liar tanpa sempat dipotong.
+
+           Tempat di mana bola plastik sering nyangkut di bawah kursi taman.
+
+           Tempat di mana sepatu kotor tidak masalah,
+
+           asal jangan sampai kena marah ibu karena tanahnya masuk ke ruang tamu.
+
+           Halaman rumah dulu adalah dunia kecil yang tak ada habisnya.
+
+           Di sana kita main kejar-kejaran,
+
+           balapan sepeda,
+
+           bikin benteng dari batu bata bekas,
+
+           atau sekadar duduk di tangga teras sambil ngemil es lilin.
+
+           Kalau malam tiba, halaman itu berubah jadi panggung imajinasi.
+
+           Kita menatap langit, nebak-nebak mana bintang yang paling terang,
+
+           kadang bikin formasi sendiri dan ngotot kalau itu rasi bintang baru.
+
+           Kadang juga main senter-senteran,
+
+           dan yang kalah disuruh pura-pura jadi hantu di pojokan.
+
+           Ada pohon jambu yang selalu jadi korban panjat,
+
+           ada tanah kosong yang selalu kita gali cuma buat nyari “harta karun,”
+
+           dan ada suara ibu dari dapur yang jadi tanda batas waktu bermain:
+
+           “Udah sore, masuk dulu! Nanti banyak nyamuk!”
+
+           Sekarang?
+
+           Halaman itu sudah berubah jadi garasi.
+
+           Pohon jambu ditebang karena dianggap mengotori.
+
+           Rumput disemen, tanah ditutup keramik,
+
+           dan yang tersisa hanya pot kecil di sudut pagar.
+
+           Anak-anak sekarang jarang punya halaman,
+
+           dan kalaupun ada, jarang benar-benar digunakan.
+
+           Permainan digantikan oleh layar,
+
+           teriakan sore digantikan oleh notifikasi.
+
+           Padahal, di halaman itulah dulu kita pertama kali belajar banyak hal:
+
+           jatuh dan berdiri lagi,
+
+           tertawa dan menangis tanpa sebab,
+
+           berteman, bertengkar, lalu baikan lima menit kemudian.
+
+           Kini, setiap kali pulang ke rumah dan menatap halaman yang menyempit,
+
+           rasanya aneh.
+
+           Rumahnya mungkin masih sama,
+
+           tapi dunianya sudah tak selebar dulu.
+
+            `},
+            {id: 1, title: 'Ramadhan Saat Masih Kecil', meta: 'Bab 9', content: `
+            Apa kita masih ingat?
+
+            Bulan yang dulu paling kita tunggu, tapi juga paling kita takuti.
+
+            Takut karena tahu tidak bisa makan dan minum seharian, takut karena harus menahan diri dari banyak hal yang belum kita pahami.
+
+            Namun juga menunggu-nunggu kedatangannya—karena tahu, di ujung hari, akan ada makanan melimpah, tawa riuh, dan rasa kemenangan kecil setelah berhasil menahan diri.
+
+            Dulu, Ramadhan terasa seperti pesta yang lembut.
+
+            Sebagai anak kecil, tanggung jawab kita hanya sebatas sekolah, itu pun tak sampai tengah hari.
+
+            Begitu pulang, dunia menjadi taman bermain: berlari kesana-kemari, tertawa di bawah pohon, duduk di gubuk kecil atau saung di pinggir sawah sambil berceloteh dengan teman-teman.
+
+            Sore hari jadi waktu paling indah—ngabuburit, berburu takjil, atau membantu ibu di dapur menyiapkan hidangan berbuka.
+
+            Aroma bawang goreng dan kolak pisang seakan menari-nari di udara, bercampur dengan adzan magrib yang terasa seperti hadiah.
+
+            Lalu malam tiba.
+
+            Waktu itu, Ramadhan terasa hidup sampai larut.
+
+            Kami makan dengan lahap, tertawa di meja makan yang penuh, lalu bergegas ke surau.
+
+            Bukan hanya untuk shalat tarawih, tapi juga untuk bertemu teman, perang sarung, atau sekadar berlari di halaman masjid yang diterangi lampu kuning redup.
+
+            Di akhir malam, suara anak-anak yang mengaji bersahutan, hingga semuanya pulang satu per satu untuk tidur sejenak sebelum sahur.
+
+            Dan saat azan subuh berkumandang, rumah-rumah kecil di kampung serempak berdenyut: suara piring, sendok, dan tawa ibu di antara rasa kantuk.
+
+            Siang kadang begitu terik, kadang hujan turun tiba-tiba,
+
+            tapi suasananya selalu adem—bukan karena cuacanya, tapi karena hati semua orang terasa ringan.
+
+            Ramadhan, dulu, adalah bulan yang membuat dunia tampak lebih lembut.
+
+            Adzan yang di hari-hari biasa sering kita abaikan, justru jadi hal yang paling kita tunggu.
+
+            Namun di usia sekarang, kita sering merasa bahwa suasana Ramadhan sudah berubah.
+
+            Kita bilang, “Vibes-nya udah nggak kayak dulu.”
+
+            Padahal, Ramadhan tak pernah berubah sedikit pun—kitalah yang berubah.
+
+            Kita tumbuh, dan bersama itu, cara kita memandang dunia ikut bergeser.
+
+            Dulu kita menunggu takjil, sekarang kita menunggu gajian.
+
+            Dulu kita menyiapkan hidangan bersama keluarga, sekarang kita menyiapkannya sendiri.
+
+            Dulu rumah ramai dengan tawa dan obrolan, sekarang hanya ada denting sendok dan keheningan di meja makan.
+
+            Beberapa dari kita berbuka sendirian, menatap kursi kosong yang dulu diisi oleh orang-orang yang kini hanya bisa disapa dalam doa.
+
+            Satu hal yang mungkin paling kita rindukan adalah Ramadhan saat masih kecil.
+
+            Bukan hanya karena makanannya lebih enak atau suasananya lebih ramai,
+
+            tapi karena hati kita saat itu masih sederhana—mudah bahagia, mudah kagum, mudah merasa cukup.
+
+            Patutlah bulan itu disebut bulan terbaik, karena ia menyimpan kenangan paling murni dalam hidup kita.
+
+            Dan satu hal pula yang mungkin sering kita lupa:
+
+            Ramadhan tidak berubah, hanya maknanya yang kini menuntut kedewasaan kita.
+
+            Dulu, saat kecil, kita sibuk menghitung hari menuju lebaran.
+
+            Sekarang, seharusnya kita menghitung kebaikan, menghitung kesempatan untuk memperbaiki diri.
+
+            Vibes Ramadhan memang tak pernah bergeser,
+
+            hanya usia kita yang semakin dewasa—dan hati yang mulai belajar mencari makna di balik rindu.
+`},
+            {id: 1, title: 'Hari Raya', meta: 'Bab 10', content: `
+          Allahu Akbar, Allahu Akbar, Allahu Akbar.
+
+          Tiga lafaz yang menggema di seluruh angkasa pada malam kemenangan.
+
+          Sebuah gema yang mampu menggetarkan setiap jiwa—bahkan jiwa yang terkenal paling keras sekalipun.
+
+          Ada air mata yang jatuh tanpa disuruh, karena di balik takbir itu tersimpan perjalanan panjang: lapar yang ditahan, amarah yang dikendali, dan doa yang tak pernah benar-benar selesai diucapkan.
+
+          Semua rasa itu tiba-tiba menyeruak di dada—karena kita tahu, kemenangan sudah di depan mata.
+
+          Lalu, pikiran ini kembali ke masa yang begitu indah.
+
+          Masa ketika orang tua menggandeng tangan kita menuju toko pakaian, membiarkan kita memilih baju yang kita sukai untuk dikenakan di hari raya.
+
+          Masa ketika kita ikut bertakbir bersama para tetangga, suaranya fals, ritmenya kacau, tapi semangatnya tulus.
+
+          Masa ketika malam takbir berarti berlarian di halaman bersama sepupu jauh, sementara para orang tua sibuk memasak, menghias rumah, dan menyiapkan segalanya untuk esok hari.
+
+          Dan tentu saja—masa ketika “THR” terasa seperti mukjizat kecil.
+
+          Kita berlari-larian, menampilkan wajah bangga karena uang yang diterima paling banyak.
+
+          Esoknya, dengan gembira, kita meminta orang tua mengantar membeli sesuatu—kadang mainan, kadang makanan, kadang hal remeh yang kini tak lagi penting.
+
+          Tapi dulu, di usia sekecil itu, rasanya seperti dunia sedang baik-baik saja.
+
+          Kini semuanya berbeda.
+
+          Kita tak lagi dipakaikan baju baru, dan tak lagi menggenggam amplop dengan tangan gemetar bahagia.
+
+          Bisa berkumpul saja sudah sebuah kemewahan, apalagi lengkap dengan semua anggota keluarga.
+
+          Sepupu yang dulu selalu datang kini sibuk dengan hidupnya masing-masing.
+
+          Pertemuan yang dulu penuh tawa kini lebih sering diwarnai basa-basi.
+
+          Dan ketika amplop datang, yang kecil menerima dengan riang, yang dewasa hanya tersenyum kecut—karena diam-diam tahu, yang lebih butuh justru mereka yang tersenyum itu.
+
+          Belum lagi pertanyaan-pertanyaan khas hari raya yang kadang terasa menyesakkan dada:
+
+          “Gimana kuliahnya? IP-nya bagus?”
+          “Kapan skripsi kelar?”
+          “Udah ada calon belum?”
+          
+          Kita tahu mereka bertanya karena peduli,
+
+          tapi tetap saja, rasanya seperti tusukan halus di dada yang belum siap dijawab.
+
+          Kadang, sehabis bersalaman, kita malah ingin diam di kamar, memandangi langit-langit, dan bertanya pelan pada diri sendiri:
+
+          kenapa hari raya sekarang rasanya sunyi, ya?
+
+          Beberapa dari kita bahkan harus merayakan hari raya dengan cara yang paling hening.
+
+          Rumah yang dulu ramai kini terasa lengang.
+
+          Kursi yang biasa dipakai ayah duduk kini kosong.
+
+          Wajah-wajah yang dulu menyambut di depan pintu kini hanya tergantung di bingkai foto di dinding.
+
+          Tak ada lagi tangan yang bisa kita cium, hanya nama yang kini kita sebut dalam doa.
+
+          Dan bagi keluarga besar yang telah kehilangan sosok kakek dan nenek—hari raya tak lagi sehidup dulu.
+
+          Dulu mereka adalah pusat semesta, tempat semua cucu dan anak berkumpul.
+
+          Kini, setelah mereka pergi, tradisi perlahan kehilangan gravitasi.
+
+          Semua masih saling mencintai, tapi jarak—baik ruang maupun waktu—tak lagi bisa disembunyikan.
+
+          Hari raya memang masih indah, masih suci, masih ditunggu.
+
+          Tapi tak bisa dipungkiri, rasanya sudah berubah.
+
+          Mungkin bukan karena bulan yang berganti, tapi karena kita yang sudah tumbuh.
+
+          Kita kehilangan sesuatu yang dulu sederhana:
+
+          kebahagiaan tanpa alasan, tawa tanpa beban, doa tanpa tangis.
+
+          Lagi-lagi, masa kecil selalu unggul dalam hal kenangan dan kebahagiaan.
+
+          Dan mungkin, justru itulah hikmahnya—
+
+          agar kita tahu, setiap tawa dan pelukan di masa kecil bukan sekadar memori,
+
+          melainkan pelajaran:
+
+          bahwa cinta paling murni sering hadir tanpa kita sadari,
+
+          dan hari raya yang paling indah…
+`},
+            {id: 1, title: 'Perjalanan Mudik di Kursi Belakang', meta: 'Bab 11', content: `
+            Mudik selalu dimulai dengan keributan.
+
+            Ayah sibuk memeriksa ban, ibu memastikan kue kering sudah dibungkus rapi, kakak masih ribut cari charger, dan aku — seperti biasa — berakhir di kursi paling belakang.
+
+            Kursi kecil yang katanya cuma buat barang, tapi setiap tahun jadi tempat dudukku.
+
+            “Udah, kamu di belakang aja, biar depan buat ibu,” kata ayah.
+
+            Padahal, yang dia maksud sebenarnya: biar lebih lega di depan.
+
+            Dan aku nurut. Selalu nurut.
+
+            Kursi belakang itu sempit, panas, dan kalau mobil ngerem dikit, kepala langsung kejedot kaca.
+
+            Belum lagi koper dan kardus yang menumpuk di samping, bikin gerak susah.
+
+            Tapi anehnya, di sanalah mudik paling berkesan terjadi.
+
+            Aku bisa lihat semuanya dari jauh — kepala ayah yang fokus di depan, ibu yang sesekali menegur kalau kami ribut, dan kakak yang kebanyakan tidur padahal dari awal udah rebutan kursi depan.
+
+            Dari celah kecil di jendela belakang, aku melihat jalanan meluncur mundur: pom bensin, sawah, bukit, jembatan, semua lewat seperti film bisu.
+
+            Setiap kali berhenti di rest area, aku turun paling terakhir.
+
+            Bukan karena malas, tapi karena paling susah keluar — harus manuver lewat koper, bantal, dan kardus yang disusun kayak puzzle.
+
+            Tapi di luar, angin terasa segar, udara malam bercampur aroma bensin, dan langit penuh bintang.
+
+            Rasanya seperti liburan, meski baru setengah jalan.
+
+            Dalam perjalanan itu, aku sering mendengar suara dari depan:
+
+            “Jangan jajan sembarangan!”
+
+            “Tidur aja, nanti cepat nyampe!”
+
+            Tapi aku tidak bisa tidur.
+
+            Mataku terus menatap keluar — ke gelapnya malam, lampu-lampu jalan yang berlari, dan bayangan mobil lain yang menyalip dari arah berlawanan.
+
+            Dulu, kursi belakang itu terasa seperti dunia tersendiri.
+
+            Kecil, sumpek, tapi penuh kebahagiaan sederhana:
+
+            mendengarkan lagu dari radio, makan roti isi yang direbutan, main tebak-tebakan sampai bosan, atau pura-pura tidur biar gak disuruh bantu ibu.
+
+            Sekarang, mobilnya masih sama, tapi kursi belakang itu kosong.
+
+            Koper tetap di sana, tapi tak ada lagi anak kecil yang duduk di antaranya.
+
+            Aku kini duduk di kursi depan, sambil memperhatikan ayah yang mulai lebih sering menyerahkan setir padaku.
+
+            Sementara di belakang, hanya pantulan kaca dan kenangan masa kecil yang masih menatap jalanan yang sama.
+
+            Kadang aku melirik ke spion dan tersenyum kecil.
+
+            Ternyata kursi belakang itu bukan tempat paling sempit.
+
+            Itu tempat pertama aku belajar menikmati perjalanan —
+
+            tanpa tahu, suatu hari nanti, akulah yang akan mengemudi.
+`},
+            {id: 1, title: 'Adik, Kakak, dan Sepupu yang Masih Akrab', meta: 'Bab 12', content: `
+            Suara sandal beradu di teras,
+
+            teriakan bersahut-sahutan,
+
+            gelak tawa menembus pagar rumah.
+
+            Hari itu, rumah tak pernah benar-benar sepi — setiap sore seperti lebaran kecil.
+
+            Kakak sibuk menjadi wasit permainan, adik menangis karena kalah, sepupu berdebat siapa yang curang duluan.
+
+            Kadang ada yang marah sampai mogok main, tapi dua menit kemudian kembali tertawa karena sudah lupa.
+
+            Kita saling memanggil dengan sebutan aneh, punya bahasa sendiri yang hanya dimengerti oleh anggota geng rumah belakang.
+
+            Dulu, pertemuan itu tak perlu direncanakan.
+
+            Cukup terdengar suara sepeda berhenti di depan pagar, satu teriakan saja sudah cukup,
+
+            “WOY MAIN!”
+
+            dan semuanya datang.
+
+            Tak ada chat, tak ada grup keluarga, tak ada kata “sibuk.”
+
+            Satu rumah bisa jadi markas. Ruang tamu berubah jadi benteng, dapur jadi tempat rahasia, halaman jadi lapangan.
+
+            Ibu-ibu di dapur bergosip, bapak-bapak di teras merokok, dan kita berlari tanpa tahu waktu.
+
+            Saat malam tiba, satu per satu dijemput pulang — dengan wajah penuh debu, tapi hati yang penuh senyum.
+
+            Sekarang… rumah itu masih ada.
+
+            Hanya saja, sunyinya berbeda.
+
+            Tak ada lagi sepeda di depan pagar, tak ada suara tawa dari halaman.
+
+            Kakak sibuk bekerja, adik sibuk belajar, sepupu entah di mana.
+
+            Grup keluarga ramai tiap hari,
+
+            tapi tidak ada yang benar-benar berbicara
+`},
+            {id: 1, title: 'Sore Hari', meta: 'Bab 13', content: `
+            Menarilah dan terus tertawa, walau dunia tak seindah surga...
+
+            Saat pertama kali mendengar lirik itu, aku sempat berpikir: “Lah, ini Nidji ngajarin kita jadi orang gila, apa gimana?”
+
+            Tapi ternyata benar, kita memang sudah gila—bukan karena menari dan tertawa, tapi karena terlalu sibuk berlari mengejar hidup, lupa bagaimana caranya tertawa dengan jujur.
+
+            Dulu, waktu masih kecil, kata “surga” tidak terasa serumit itu.
+
+            Kita membayangkannya sederhana saja—seperti bumi, tapi lebih cerah.
+
+            Karena di masa itu, bumi memang sudah seindah surga.
+
+            Langitnya jingga, lapangannya luas, dan tawa teman-teman adalah musik paling indah yang pernah kita dengar.
+
+            Kita belum tahu bahwa surga yang sesungguhnya bukan soal tempat, tapi soal hati yang tak lagi terbebani.
+
+            Lirik itu seakan jadi lagu pengiring sore masa kecil—sore yang penuh dengan riuh layangan, teriakan anak-anak, dan debu yang menempel di kaki.
+
+            Begitu jam sekolah selesai dan perut diisi sedikit, dunia seakan memanggil:
+
+            “Cepat keluar, sore sudah menunggu.”
+
+            Dan tanpa pikir panjang, kita mengambil layangan, menggenggam bola, atau sekadar mengayuh sepeda tua milik ayah.
+
+            Lucunya, tak ada yang perlu mengirim pesan atau membuat janji.
+
+            Kita tahu ke mana harus pergi, siapa yang akan datang, dan jam berapa mereka muncul.
+
+            Kita hanya datang — karena percaya bahwa teman-teman juga akan datang.
+
+            Tak ada notifikasi, tapi pertemuan selalu terjadi.
+
+            Sungguh, dunia dulu begitu sederhana, dan mungkin karena itu pula ia terasa sempurna.
+
+            Begitu tiba di lapangan, segalanya jadi hidup.
+
+            Layangan-layangan beradu di udara, benang saling mengiris langit.
+
+            Anak-anak berlari, menjerit, tertawa.
+
+            Yang kalah menunduk tapi tak lama tertawa lagi.
+
+            Di sisi lain, bola ditendang ke segala arah—kadang ke gawang, kadang ke kebun tetangga.
+
+            Dan di sela-sela itu, ada kelompok kecil yang sibuk main bentengan, gobak sodor, atau sekadar duduk di saung, menertawakan hal-hal yang kini terasa begitu remeh.
+
+            Batas waktu mereka bukanlah jam, melainkan adzan magrib atau panggilan ibu dari kejauhan.
+
+            Ada yang pulang karena takut dimarahi, ada yang mampir ke surau dulu, ada juga yang diam-diam menunggu sampai gelap hanya karena belum siap berhenti bermain.
+
+            Ah, sore hari dulu terasa panjang sekali.
+
+            Cahayanya lembut, anginnya hangat, dan dunia seolah berputar lebih lambat hanya agar kita bisa lebih lama bahagia.
+
+            Sekarang?
+
+            Sore hari sudah berubah wajah.
+
+            Ada yang masih duduk di ruang kelas mengikuti kuliah yang tak kunjung selesai.
+
+            Ada yang menatap layar komputer di kantor, menunggu jam pulang sambil menekan rasa lelah.
+
+            Ada pula yang berkumpul, tapi bukan untuk bermain—melainkan untuk melampiaskan lelah dari hari yang terlalu serius.
+
+            Dan tentu, ada juga yang memilih berdiam di kasur, menggulir layar ponsel sambil berpura-pura sibuk agar tak terasa hampa.
+
+            Kita sebenarnya masih ingin bermain, tapi teman-teman kini sibuk dengan hidupnya masing-masing.
+
+            Janji bertemu sering diucapkan, tapi lebih sering juga dibatalkan dengan alasan yang masuk akal tapi tetap menyakitkan.
+
+            Kita masih bisa datang ke lapangan itu, duduk di tepi saung yang sama, menatap langit jingga yang sama,
+
+            tapi kini tangan kita tak lagi menggenggam benang layangan atau bola—hanya kenangan.
+
+            Dan di antara semua perbedaan itu, ada satu hal yang tidak berubah:
+
+            setiap kali sore tiba,
+
+            kita tetap menatap langit,
+
+            dan untuk sesaat, kita kembali jadi anak kecil lagi. 
+`},
+            {id: 1, title: 'Menjelajah Kampung Sebelah dengan Sepeda', meta: 'Bab 14', content: `
+            Tak ada kata “bosan” di masa itu.
+
+            Setiap sore selalu punya petualangan baru — dan kendaraan utamanya cuma satu: sepeda.
+
+            Bukan sepeda lipat mahal atau sepeda listrik kekinian,
+
+            tapi sepeda tua peninggalan kakak, yang sadelnya keras dan remnya kadang cuma hiasan.
+
+            “Ke kampung sebelah, yuk,”
+
+            kalimat itu seolah jadi mantra yang tak bisa ditolak.
+
+            Tanpa izin, tanpa rencana, tanpa tahu arah pasti,
+
+            kita gowes saja — dengan keyakinan konyol bahwa semua jalan pasti tembus ke rumah lagi.
+
+            Kalau pun nyasar, ya tinggal tanya tukang bakso.
+
+            Perjalanan itu seperti ekspedisi besar.
+
+            Kita melewati jalan sempit di antara sawah, menembus kebun pisang,
+
+            kadang melewati jembatan bambu yang hampir patah tapi tetap dilintasi dengan gaya pahlawan.
+
+            Udara sore terasa nikmat, meski keringat sudah membasahi punggung.
+
+            Roda berputar cepat, dan tawa jadi bensinnya.
+
+            Di kampung sebelah, semua terasa baru.
+
+            Ada warung yang belum pernah dilihat, ada anak-anak asing yang main bola di tanah lapang,
+
+            ada sungai kecil yang airnya jernih banget sampai terlihat ikan-ikannya.
+
+            Kadang, kita cuma berhenti di sana buat beli es lilin seratus perak,
+
+            kadang juga cuma buat bilang, “eh, kampung sini lebih rame ya.”
+
+            Satu hal yang pasti: pulang selalu lebih cepat dari berangkat.
+
+            Entah karena takut ketahuan orangtua, atau karena langit sudah berubah warna jadi jingga tua.
+
+            Kadang rantai sepeda lepas di tengah jalan,
+
+            kadang ban bocor, dan yang lebih sering: satu di antara kita jatuh dan malah diketawain dulu sebelum ditolong.
+
+            Sekarang kalau dipikir, tak ada yang istimewa dari kampung sebelah itu.
+
+            Biasa saja, sama-sama punya sawah, warung, dan anak-anak kecil yang main petak umpet.
+
+            Tapi dulu, baginya terasa seperti negeri lain.
+
+            Menyeberangi batas kampung serasa menyeberangi dunia.
+
+            Dulu, kita menjelajah kampung sebelah karena penasaran.
+
+            Sekarang, kita nyasar di hidup sendiri — dan yang paling nyebelin,
+
+            nggak ada lagi tukang bakso yang bisa ditanyain jalan pulang.
+`},
+            {id: 1, title: 'Ketika Hidup Hanya Tentang Bermain', meta: 'Bab 15', content: `
+            Kala itu, hidup terasa sederhana.
+
+            Tak ada jadwal, tak ada target, tak ada ambisi.
+
+            Yang ada hanya satu hal: bermain.
+
+            Pagi hari dimulai bukan dengan kopi, tapi dengan teriakan teman dari luar rumah,
+
+            “Woi, ayo main!”
+
+            Tanpa mandi pun, kita langsung berlari keluar, menenteng sandal seadanya,
+
+            membawa tubuh kecil yang seolah tak kenal lelah.
+
+            Siang terasa panjang,
+
+            matahari terasa hangat, bukan menyiksa.
+
+            Keringat mengucur deras, tapi tak pernah dianggap masalah.
+
+            Kita berlari di tanah lapang, tertawa, berteriak, berselisih sedikit,
+
+            lalu baikan lagi seolah tidak pernah terjadi apa-apa.
+
+            Permainan berubah seiring waktu —
+
+            kadang petak umpet, kelereng, bentengan, atau sekadar duduk di pos ronda sambil bercerita hal-hal yang bahkan kita sendiri lupa akhirnya.
+
+            Yang penting bukan permainannya, tapi kebersamaan yang muncul di antara tawa itu.
+
+            Sore hari menjadi penanda waktu.
+
+            Langit mulai jingga, angin mulai lembut,
+
+            dan suara ibu mulai terdengar memanggil dari kejauhan.
+
+            “Ayo pulang! Udah sore!”
+
+            Kalimat yang paling kita benci saat itu,
+
+            karena bagi kita, waktu bermain seharusnya tak pernah berakhir.
+
+            Kini, semua sudah berubah.
+
+            Kita masih bermain —
+
+            tapi bukan lagi dengan tawa,
+
+            melainkan dengan waktu, dengan nasib, dengan hidup.
+
+            Dulu, kita berlari karena gembira.
+
+            Sekarang, kita berlari karena takut tertinggal.
+
+            Kita pernah hidup di masa di mana satu-satunya kekhawatiran hanyalah
+
+            “besok main apa?”
+
+            bukan “besok kerja apa?” atau “besok bayar apa?”
+
+            Dan di masa itu,
+
+            kita tak tahu bahwa suatu hari nanti kita akan sangat merindukan versi diri yang hanya tahu cara bahagia —
+
+            bukan karena banyak punya,
+
+            bukan karena hidup mudah,
+
+            tapi karena hidupnya hanya tentang bermain,
+
+            tentang tertawa,
+
+            tentang menjadi anak kecil yang jujur dalam menikmati hidup. 
+`},
+            {id: 1, title: 'Ketika TV Masih Asyik Ditonton', meta: 'Bab 16', content: `
+           Satu benda, yang selalu diperebutkan dahulu.
+
+           Benda itu sederhana, bentuknya sedang, tapi mampu menimbulkan keributan besar di rumah.
+
+           Ialah remot TV.
+
+           Anak ingin menonton kartun,
+
+           ibu ingin menonton sinetron,
+
+           ayah ingin menonton pertandingan olahraga,
+
+           dan kakek-nenek ingin menonton berita.
+
+           Belum lagi kalau sinyalnya sedang buruk —
+
+           siapa pun yang pegang remot jadi musuh bersama.
+
+           “Jangan ganti dulu, bentar lagi iklannya habis!”
+
+           “Loh, tadi belum selesai loh!”
+
+           “Aduh, gol-nya kelewat, gara-gara kamu ganti channel!”
+
+           Dulu, televisi bukan sekadar alat hiburan.
+
+           Ia adalah pusat kehidupan keluarga.
+
+           Waktu-waktu prime time bukan jam tayang sinetron,
+
+           tapi jam di mana semua anggota keluarga ngumpul di ruang tengah,
+
+           menonton acara yang bahkan kadang tak begitu menarik —
+
+           tapi jadi menarik karena ditonton bersama.
+
+           Kartun pagi di akhir pekan terasa seperti festival kecil.
+
+           Sinetron sore jadi ritual ibu-ibu.
+
+           Berita malam jadi acara wajib para ayah dan kakek.
+
+           Dan di antara semuanya,
+
+           selalu ada tawa, komentar spontan, atau debat kecil soal siapa tokoh paling menyebalkan di layar kaca.
+
+           Kadang listrik padam di tengah-tengah film bagus —
+
+           dan satu rumah langsung kompak mengeluh bersamaan.
+
+           Kadang antena bergeser sedikit —
+
+           dan ayah disuruh naik ke atap, sementara ibu berteriak dari bawah,
+
+           “Udah, udah, bagus, jangan gerak!”
+
+           Padahal layarnya masih semut semua. 
+
+           Kini, televisi masih ada, tapi tidak lagi menjadi pusatnya.
+
+           Kita lebih sering menatap layar ponsel masing-masing.
+
+           Tak ada lagi rebutan channel, karena sekarang semua punya dunia sendiri di genggaman tangan.
+
+           Tak ada lagi komentar spontan, karena semuanya sibuk scrolling.
+
+           Tak ada lagi ruang tengah yang ramai oleh tawa,
+
+           yang tersisa hanya suara televisi yang menyala untuk menemani kesunyian.
+
+           Lucu, ya?
+
+           Dulu kita rebutan remot karena ingin menonton hal yang berbeda,
+
+           sekarang kita punya dunia berbeda tanpa perlu rebutan —
+
+           tapi rasanya justru lebih sepi.
+
+           Kala TV masih asyik ditonton,
+
+           hidup terasa ramai, sederhana, dan hangat.
+
+           Sekarang, televisi masih menyala,
+
+           tapi yang menontonnya mungkin hanya kenangan
+`},
+            {id: 1, title: 'Lewat Kuburan', meta: 'Bab 17', content: `
+            Dulu, lewat kuburan adalah ujian keberanian yang sebenarnya.
+
+            Siang hari masih berani, tapi kalau sudah sore, apalagi malam, lewat kuburan jadi semacam misi bunuh diri.
+
+            Entah kenapa, setiap kali melintas, suasana selalu berubah. Angin seolah lebih dingin, suara jangkrik lebih keras, dan langkah kaki tiba-tiba terasa lebih berat.
+
+            “Kalau lewat sini harus baca doa!”
+
+            Begitu kata teman yang sok tahu.
+
+            Kami pun membacanya terbata-bata, kadang salah, kadang malah ketawa di tengah rasa takut sendiri.
+
+            Tapi kalau sendirian? tak ada doa yang diucap, hanya langkah cepat dan pandangan lurus ke depan.
+
+            Jangan noleh. Jangan lihat kiri. Jangan lihat kanan.
+
+            Kuburan itu selalu jadi jalan pintas ke sekolah, tapi tak pernah benar-benar kami pilih.
+
+            Kami lebih rela memutar dua kali lipat jaraknya, asalkan tidak harus melewati gundukan tanah yang dijaga bayangan pohon dan batu nisan berlumut itu.
+
+            Tapi waktu berjalan.
+
+            Entah sejak kapan, kuburan bukan lagi tempat yang kami takuti.
+
+            Kami mulai melintas sambil mengobrol, bahkan sambil makan gorengan.
+
+            Tak ada lagi langkah cepat, tak ada lagi doa terburu-buru.
+
+            Tempat yang dulu menakutkan kini hanya jadi latar yang biasa —
+
+            bukan karena kuburannya berubah, tapi karena kami yang berubah.
+
+            Sekarang, setiap kali lewat, aku kadang berhenti sebentar.
+
+            Nama-nama di batu itu seperti memanggil pelan,
+
+            seolah ingin bilang bahwa yang dulu kami takuti
+
+            sebenarnya hanya bagian dari hidup yang belum kami mengerti.
+
+            Aku tidak lagi berlari.
+
+            Hanya berjalan pelan,
+
+            menatap sekeliling,
+
+            dan sesekali tersenyum.
+
+            Barangkali, di masa kecil, kami takut lewat kuburan karena belum tahu bahwa kelak,
+
+            orang-orang yang kami cintai pun akan beristirahat di sana.
+`},
+            {id: 1, title: 'Kehilangan Pertama', meta: 'Bab 18', content: `
+            Hari itu aneh.
+
+            Rumah ramai, tapi tak seperti biasanya.
+
+            Banyak orang datang, tapi tak ada tawa.
+
+            Ibu sibuk di dapur, tapi tidak sedang memasak makanan enak.
+
+            Ayah duduk diam di ruang tamu, menatap kosong.
+
+            Aku masih kecil waktu itu.
+
+            Tidak benar-benar mengerti apa yang sedang terjadi.
+
+            Yang kutahu hanya satu: seseorang yang biasanya ada di rumah, kali ini tidak ada.
+
+            Aku bertanya, “Kenapa nenek tidur terus?”
+
+            Tapi tak ada yang menjawab.
+
+            Seseorang hanya menepuk bahuku pelan dan berkata,
+
+            “Diam dulu, ya.”
+
+            Beberapa jam kemudian, aku melihat banyak orang mengangkat tubuh yang sudah dibungkus kain putih.
+
+            Mereka berjalan perlahan, dan aku masih tidak tahu harus berbuat apa.
+
+            Kupikir, nenek dibawa ke rumah sakit.
+
+            Kupikir, besok aku masih bisa memintanya membuatkan kue kesukaanku.
+
+            Sampai malam datang,
+
+            rumah tetap ramai, tapi terasa kosong.
+
+            Aku duduk di pojokan, menatap kursi yang biasanya dipakai nenek untuk menenun.
+
+            Kursi itu tetap di sana — tapi rasanya seperti kehilangan napas.
+
+            Hari itu aku tidak menangis,
+
+            karena aku belum mengerti apa artinya kehilangan.
+
+            Yang kupahami hanya…
+
+            ada sesuatu yang pergi, dan tidak akan kembali.
+
+            Bertahun-tahun kemudian, aku baru sadar:
+
+            itu adalah hari di mana aku pertama kali mengenal sunyi.
+
+            Hari di mana aku tahu bahwa waktu bisa membawa pergi siapa saja,
+
+            tanpa janji untuk mengembalikannya.
+
+            Dan sejak hari itu,
+
+            setiap kali mendengar suara doa,
+
+            aku selalu mengingat wajahnya —
+
+            nenek yang dulu kupikir hanya tidur sebentar
+
+`},
+            {id: 1, title: 'Kala Surau Masih Ramai', meta: 'Bab 19', content: `
+            Dulu, sore hari tak pernah benar-benar sepi.
+
+            Begitu adzan magrib berkumandang, anak-anak kecil berlarian menuju surau,
+
+            bukan karena kesadaran akan pahala, tapi karena di sanalah teman-teman berkumpul.
+
+            Suara sandal beradu, tawa bocah saling bersahutan,
+
+            dan dari kejauhan terdengar ibu berteriak,
+
+            “Jangan lupa wudhu dulu, jangan main air lama-lama!”
+
+            Surau kala itu hidup — benar-benar hidup.
+
+            Bukan hanya jadi tempat shalat, tapi juga tempat bercerita, bermain, bahkan berdebat hal-hal absurd.
+
+            Ada yang datang niat ibadah, ada yang datang karena takut dimarahi guru ngaji,
+
+            dan ada juga yang datang cuma mau makan pisang goreng pemberian ibu ustazah.
+
+            Setelah magrib, suara ngaji menggema, saling bertumpuk antara satu dengan yang lain.
+
+            Anak-anak bersuara keras, tak peduli salah tajwid atau tidak.
+
+            Yang penting lantang, biar cepat selesai.
+
+            Kalau ustazah bilang, “ulang lagi,” muka langsung lesu —
+
+            tapi besoknya datang lagi, seolah tak pernah kapok.
+
+            Di sela mengaji, ada yang usil, ada yang ngantuk, ada yang ngelamun.
+
+            Dan yang paling legendaris — anak-anak yang ngantuk berat sampai qiroatnya berubah jadi dengkuran.
+
+            Ustazah cuma geleng kepala, kadang senyum kecil,
+
+            mungkin dalam hati berkata, “paling besok juga datang lagi.”
+
+            Selesai ngaji, surau kembali jadi markas.
+
+            Ada yang main petak umpet di sekitar halaman,
+
+            ada yang ngobrol sambil tiduran di lantai,
+
+            ada yang rebutan sandal, dan ada yang ngintip langit —
+
+            menunggu bintang jatuh yang katanya bisa mengabulkan doa.
+
+            Kini, surau masih berdiri, tapi suaranya tak lagi seramai dulu.
+
+            Ngaji sudah diganti dengan hafalan lewat video call,
+
+            suara anak-anak digantikan suara notifikasi ponsel,
+
+            dan sandal-sandal yang dulu berjejer kini tinggal beberapa pasang saja.
+
+            Dulu, surau adalah pusat dunia kecil kita.
+
+            Sekarang, entah sejak kapan, ia perlahan berubah menjadi tempat yang sepi,
+
+            yang hanya ramai di bulan Ramadhan — dan kembali sunyi setelahnya.
+
+            Bukan karena tak ada lagi anak-anak,
+
+            tapi karena mereka kini sibuk menghafal sesuatu yang lain —
+
+            bukan ayat, tapi password WiFi tetangga.
+`},
+            {id: 1, title: 'Hari Pertama Sekolah', meta: 'Bab 20', content: `
+            Pagi itu, langit seperti baru saja dibersihkan.
+
+            Segalanya terasa baru — seragam baru, tas baru, sepatu baru, bahkan wajah ibu terlihat baru: lebih cerah, lebih sibuk.
+
+            Aku menggenggam tangannya erat, sementara tangan satunya sibuk membawa bekal yang katanya buatan spesial untuk hari pertama.
+
+            Sekolah ramai oleh tangisan. Ada yang berlari ke pelukan ibunya, ada yang menatap kosong ke arah pintu, berharap bisa pulang sebelum bel berbunyi.
+
+            Beberapa anak menangis tanpa sebab, hanya ikut-ikutan suasana.
+
+            Aku tak tahu harus apa — ingin menangis, tapi malu; ingin senyum, tapi takut.
+
+            Ibu jongkok di depanku.
+
+            “Nanti pulangnya Ibu jemput, ya.”
+
+            Aku mengangguk pelan. Ia tersenyum, menyelipkan tangan di rambutku, lalu berdiri.
+
+            Langkahnya menjauh perlahan, dan untuk pertama kalinya, aku tahu rasanya ditinggalkan — bukan karena tak disayang, tapi karena harus belajar berjalan sendiri.
+
+            Guru datang, menenangkan kami yang masih basah air mata.
+
+            Bel berbunyi.
+
+            Dari jendela, cahaya masuk menyentuh papan tulis, menandai dimulainya sesuatu yang panjang dan tak akan terulang.
+
+            Sore hari, ibu menjemputku.
+
+            Aku berlari menghampiri, memperlihatkan bintang kecil yang menempel di buku.
+
+            Ia tertawa kecil, memelukku, dan berkata,
+
+            “Besok sekolah lagi, ya.”
+
+            Aku tak tahu kenapa waktu itu ingin cepat-cepat besar.
+
+            Sekarang, aku tak tahu kenapa ingin sekali kembali ke hari itu
+`},
+            {id: 1, title: 'Antar Jemput', meta: 'Bab 21', content: `
+            Saat kita TK, orangtua mengantar sampai masuk ruangan.
+
+            Mereka berdiri di depan pintu, melambaikan tangan, dan tak langsung pulang.
+
+            Bersama ibu-ibu lainnya, mereka menunggu di kursi panjang di bawah pohon, sesekali mengintip ke jendela untuk memastikan anaknya masih baik-baik saja.
+
+            Saat kita SD, mereka hanya mengantar sampai depan kelas.
+
+            Kadang masih membantu membawa tas yang terlalu berat, tapi tak lagi menunggu di kursi panjang itu.
+
+            Ketika jam pulang tiba, mereka berdiri di gerbang, melambaikan tangan dari jauh sambil tersenyum.
+
+            Saat kita SMP, mereka berhenti di depan gerbang.
+
+            “Bisa sendiri kan?” tanya mereka sambil tetap menatap kita sampai langkah benar-benar hilang di balik tembok sekolah.
+
+            Dan saat pulang, mereka tak lagi menunggu. “Jalan kaki aja ya, sekalian olahraga,” katanya.
+
+            Saat kita SMA, mereka hanya mengantar sampai depan rumah.
+
+            Motor berhenti sebentar, ucapan selamat tinggal terdengar biasa, lalu hilang ditelan deru mesin.
+
+            Tak ada lagi lambaian tangan di gerbang.
+
+            Kini, saat kita kuliah, tak ada lagi antar-jemput.
+
+            Yang datang hanya pesan singkat di layar ponsel,
+
+            “Udah makan?”
+
+            “Jangan pulang malem.”
+
+            “Jaga diri baik-baik.”
+
+            Lalu sunyi.
+
+            Kita membaca pesan itu di tengah riuhnya kota,
+
+            dan entah kenapa… terasa seperti dijemput juga
+`},
+            {id: 1, title: 'Upacara', meta: 'Bab 22', content: `
+           Senin.
+
+           Hari yang selalu terasa berat untuk memulai langkah menuju sekolah.
+
+           Padahal cuma berdiri tiga puluh menit di lapangan,
+
+           tapi entah kenapa, rasanya seperti tiga dekade.
+
+           Udara pagi yang seharusnya segar berubah jadi neraka kecil begitu matahari mulai naik.
+
+           Peluh mengucur, kaki mulai goyah, dan aroma minyak kayu putih mulai menyebar di antara barisan.
+
+           Belum juga bendera naik,
+
+           satu dua siswa sudah tumbang dan digotong ke UKS,
+
+           disusul yang jongkok diam-diam di barisan belakang,
+
+           sementara barisan depan menanggung semua beban moral —
+
+           tak bisa ikut duduk karena diawasi guru piket.
+
+           Setiap kali pemilihan petugas upacara, suasananya seperti undian maut.
+
+           Semua menunduk, semua pura-pura sibuk mencatat,
+
+           semua punya alasan mendadak:
+
+           “Bu, saya ada les pagi.”
+           “Saya belum hafal teksnya, Bu.”
+           “Saya lagi radang tenggorokan.”
+
+           Yang akhirnya terpilih pun sering “hilang” di hari H,
+
+           mendadak sakit perut, atau katanya “ada acara keluarga.”
+
+           Dan hasilnya, petugas dadakan yang belum latihan pun maju dengan nasib pasrah.
+
+           Lalu tibalah saat yang paling menegangkan: pengibaran bendera.
+
+           Semua mata tertuju ke tiang bendera —
+
+           dan selalu saja ada yang tak beres.
+
+           Tali nyangkut, bendera terbalik, atau lagu habis duluan sebelum bendera sampai puncak.
+
+           Pemimpin upacara salah aba-aba, MC keseleo lidah saat baca instruksi,
+
+           dan petugas UUD tiba-tiba lupa teks karena kepanasan.
+
+           Tapi anehnya, semua momen itu justru jadi kenangan yang lucu sekarang.
+
+           Dulu terasa menyiksa,
+
+           sekarang terasa hangat diingat.
+
+           Momen berdiri di bawah matahari terik,
+
+           mendengar suara kepala sekolah berpidato panjang tanpa jeda,
+
+           melihat teman sebangku hampir pingsan tapi masih berusaha tegak,
+
+           semuanya dulu kita benci — tapi sekarang, kita malah rindu.
+
+           Rindu berdiri bersama teman-teman,
+
+           rindu barisan yang tak rata,
+
+           rindu teriakan “Sikap grak!” yang membuat hati bergetar karena takut salah.
+
+           Upacara memang dulu terasa seperti mimpi buruk setiap Senin,
+
+           tapi tanpa sadar,
+
+           di sanalah kita belajar arti kecil dari tanggung jawab, keteguhan, dan kebersamaan.
+
+           Dan kini, setiap kali hari Senin datang,
+
+           di tengah rutinitas kerja atau kuliah,
+
+           kita justru ingin — untuk sekali lagi saja —
+
+           berdiri di lapangan sekolah itu,
+
+           bersama mereka yang dulu juga sama-sama malas,
+
+           di bawah matahari yang sama,
+
+           di upacara yang dulu kita keluhkan,
+
+           tapi ternyata... kita rindukan.
+`},
+            {id: 1, title: 'Pramuka', meta: 'Bab 23', content: `
+            Bel sekolah berbunyi.
+
+            Semua bersorak bahagia.
+
+            Namun seketika sadar — ini hari Rabu.
+
+            Raga langsung melemas, jiwa menjerit.
+
+            Rabu berarti bukan pulang cepat,
+
+            tapi Pramuka.
+
+            Beberapa mulai berpikir keras mencari alasan.
+
+            Ada yang pura-pura sakit,
+
+            ada yang bilang ada urusan keluarga,
+
+            dan ada juga yang nekat kabur lewat belakang sekolah.
+
+            Sisanya? Pasrah.
+
+            Berseragam lengkap, berdiri di lapangan,
+
+            wajah penuh penderitaan seperti akan upacara bendera di neraka.
+
+            Tanyakan pada mereka,
+
+            “Siapa yang benar-benar ingin ikut Pramuka?”
+
+            Hanya segelintir yang mengangkat tangan,
+
+            dan mereka pun sering dianggap aneh.
+
+            Sisanya memilih diam,
+
+            menatap kosong ke tiang bendera dengan ekspresi hidup segan mati pun ragu.
+
+            Katanya Pramuka itu melatih disiplin dan kemandirian.
+
+            Yang terjadi di lapangan:
+
+            panas, debu, tali temali, dan aba-aba yang salah terus diulang.
+
+            Baris-berbaris di bawah matahari sambil menatap jam tangan,
+
+            berharap jarum cepat sampai di angka dua belas.
+
+            “Semangatnya mana?”
+
+            “Kakak nggak lihat, ini kami berdiri semua?”
+
+            Ada yang tiba-tiba pingsan.
+
+            Ada yang malah ketawa pas temannya pingsan.
+
+            Ada yang teriak “izin ke toilet” dan tak pernah kembali.
+
+            Kadang ada lomba yel-yel,
+
+            yang isinya cuma teriakan tidak jelas, diiringi hentakan kaki dan tangan yang digerakkan asal.
+
+            Tapi anehnya, selalu ada guru yang bilang,
+
+            “Kalian kurang kompak, ulang dari awal.”
+
+            Beberapa anak tampak benar-benar mencoba menikmati.
+
+            Sebagian lagi menghitung detik sambil menatap awan.
+
+            Sebagian besar cuma menunggu tanda bubar.
+
+            Jam menunjukkan hampir pukul dua belas.
+
+            Latihan selesai.
+
+            Baju kotor, muka gosong, kaki pegal.
+
+            Tak ada semangat, tak ada tepuk tangan.
+
+            Hanya suara langkah pulang yang cepat,
+
+            seolah takut kegiatan itu menular lagi minggu depan.
+
+            Dan begitulah setiap Rabu —
+
+            ratusan siswa berdiri di bawah matahari,
+
+            menghafal semangat yang tak pernah benar-benar mereka rasakan
+`},
+            {id: 1, title: 'Ketegangan Massal Saat Suntik Imunisasi di Sekolah', meta: 'Bab 24', content: `
+            Hari itu datang tiba-tiba —
+
+            hari paling mencekam dalam sejarah sekolah dasar: imunisasi massal.
+
+            Bukan ujian, bukan pembagian rapor, tapi efeknya bisa bikin satu sekolah geger.
+
+            Kabar itu biasanya udah bocor dari sehari sebelumnya.
+
+            “Besok ada suntik, katanya satu-satu disuruh maju!”
+
+            Dan sejak detik itu, suasana sekolah berubah total.
+
+            Yang biasanya cerewet jadi pendiam,
+
+            yang biasanya jago berantem tiba-tiba religius,
+
+            dan yang biasanya rajin jadi murung menatap jendela,
+
+            seolah sedang memikirkan arti kehidupan.
+
+            Begitu pagi datang,
+
+            mobil puskesmas parkir di depan gerbang seperti tank perang yang siap menyerbu.
+
+            Para petugas berpakaian putih turun membawa alat suntik —
+
+            dan bagi anak-anak SD, itu bukan jarum… tapi tombak suci dari neraka.
+
+            Guru mencoba menenangkan suasana,
+
+            “Jangan takut ya anak-anak, cuma sebentar kok.”
+
+            Tapi semua tahu, kalimat itu dusta.
+
+            Selalu ada yang teriak,
+
+            selalu ada yang nangis,
+
+            selalu ada yang pingsan sebelum disuntik.
+
+            Antrian dimulai.
+
+            Satu per satu maju ke meja perawat, dan semua teman langsung fokus memperhatikan.
+
+            Ada yang pura-pura kuat, senyum lebar, tapi begitu jarum menyentuh kulit —
+
+            “AAAAAAAAAAAA!!!”
+
+            Seketika seluruh kelas ikut panik.
+
+            Yang belum disuntik langsung menyingkir ke pojok ruangan,
+
+            ada juga yang sembunyi di bawah meja sambil berdoa agar listrik padam.
+
+            Dan selalu ada satu anak jagoan — yang ngaku nggak takut.
+
+            “Cuma suntik gitu doang, kecil.”
+
+            Tapi pas gilirannya tiba, mukanya langsung pucat dan bibirnya bergetar.
+
+            Setelah selesai, ia pura-pura cuek sambil bilang,
+
+            “Nggak sakit kok.”
+
+            Padahal tangannya udah pegal dan matanya masih berair.
+
+            Di luar kelas, suasana nggak kalah ricuh.
+
+            Ada yang nangis histeris, ada yang ngelap darah pakai tisu bungkus permen,
+
+            dan ada yang dengan bangga nunjukin plester di lengannya kayak medali kemenangan.
+
+            Yang baru disuntik biasanya langsung dikasih permen atau susu kotak,
+
+            entah untuk mengembalikan tenaga atau menutup trauma.
+
+            Begitu acara selesai,
+
+            guru bilang, “Nah, kalian hebat semua. Nggak sakit kan?”
+
+            Satu kelas cuma diem.
+
+            Hebat bukan karena berani disuntik,
+
+            tapi karena berhasil bertahan hidup dari hari paling menegangkan dalam sejarah sekolah.
+
+            Lucunya, sekarang kalau lihat jarum suntik di rumah sakit,
+
+            kita cuma bisa senyum kecil dan berkata dalam hati:
+
+            “Dulu aja bisa histeris satu sekolah,
+
+            sekarang mah tinggal ngantuk doang.”
+`},
+            {id: 1, title: 'Teman Sebangku', meta: 'Bab 25', content: `
+            Ada satu nama yang mungkin tak akan muncul di berita, tak tertulis di buku sejarah, dan tak lagi kamu hubungi —
+
+            tapi pernah jadi orang paling penting dalam hidupmu:
+
+            teman sebangku.
+
+            Ia bukan siapa-siapa.
+
+            Bukan orang yang selalu ranking satu, bukan ketua kelas, bukan juga orang paling populer di sekolah.
+
+            Tapi setiap kali kamu membuka buku, ia ada di sampingmu.
+
+            Setiap kali kamu dimarahi guru, ia ikut diam di sampingmu.
+
+            Setiap kali kamu tertawa, tangannya refleks menepuk meja yang sama.
+
+            Awalnya, semuanya terasa biasa.
+
+            Guru menunjuk acak — “kamu duduk sama dia, ya.”
+
+            Dan tanpa sadar, keputusan sederhana itu membentuk cerita panjang selama berbulan-bulan, bahkan bertahun-tahun.
+
+            Dari bangku itu, kalian belajar banyak hal.
+
+            Belajar mencontek tanpa ketahuan, belajar membagi bekal yang sepotong, belajar menahan tawa saat guru menulis di papan.
+
+            Kalian saling mengingatkan kalau ada PR, saling pinjam pulpen, saling curhat kalau hati sedang berat.
+
+            Kadang berdebat soal siapa yang salah saat nilai kelompok jelek,
+
+            tapi lima menit kemudian sudah kembali akur karena sama-sama butuh contekan di pelajaran berikutnya.
+
+            Di bangku itu pula kalian menunggu bel pulang,
+
+            menulis di belakang buku nama-nama guru dengan huruf kecil,
+
+            mencatat hal-hal tak penting tapi lucu — yang entah kenapa dulu terasa wajib ditulis.
+
+            Pernah suatu kali, teman sebangkumu tidak masuk.
+
+            Rasanya aneh. Kursi sebelah kosong, dan suasana kelas jadi sepi meski semua orang ada.
+
+            Tak ada yang mengingatkan “eh, pelajaran ini dikumpul ya,”
+
+            tak ada yang menertawakanmu saat kamu salah baca kalimat di depan kelas.
+
+            Baru disadari waktu itu, ternyata diamnya dia saja bisa membuat kelas terasa lengkap.
+
+            Hari-hari berganti. Tahun demi tahun berjalan.
+
+            Kalian pindah kelas, pindah bangku, kadang pindah sekolah.
+
+            Beberapa teman sebangku diganti, beberapa menghilang.
+
+            Ada yang masih kamu sapa sampai sekarang, ada juga yang bahkan kamu lupa pernah duduk bersamanya.
+
+            Tapi sesekali, saat kamu membersihkan meja, menemukan bekas ukiran nama,
+
+            atau melihat dua anak duduk berdua di ruang kelas yang kamu lewati —
+
+            ada rasa aneh di dada.
+
+            Semacam rindu yang tidak punya alamat.
+
+            Teman sebangku bukan cuma orang yang duduk di sebelahmu.
+
+            Ia adalah saksi paling dekat dari masa mudamu:
+
+            yang tahu kamu malas belajar tapi tetap berusaha,
+
+            yang tahu kamu pernah nangis diam-diam karena tugas,
+
+            yang tahu kamu pernah diam karena patah hati pertama.
+
+            Ia mungkin tak ingat semua itu,
+
+            tapi kamu masih bisa melihat potongan wajahnya di setiap kenangan kecil tentang sekolah.
+
+            Sekarang, kursi itu sudah kosong.
+
+            Tidak benar-benar kosong —
+
+            karena setiap kali kamu mengingat masa sekolah,
+
+            ada bayangan samar seseorang yang duduk di sana,
+
+            membenarkan letak bukumu,
+
+            menepuk bahumu pelan,
+
+            dan tertawa kecil saat guru menoleh.
+
+            Mungkin sekarang ia sedang duduk di bangku lain,
+
+            di dunia lain,
+
+            dengan teman sebangku yang baru.
+
+            Tapi entah kenapa, dalam ingatanmu,
+
+            ia tetap duduk di sana —
+
+            di kursi yang sama,
+
+            dengan cahaya sore menembus jendela,
+
+            dan suara langkah guru di lantai yang berderit pelan.
+
+            Dan kamu tahu,
+
+            beberapa kenangan tidak akan pernah lulus. 
+`},
+            {id: 1, title: 'Hujan Menjelang Jam Pulang Sekolah', meta: 'Bab 26', content: `
+            Bel pulang hampir saja berbunyi, tapi langit lebih dulu menumpahkan isinya.
+
+            Awan kelabu menutup matahari, angin bertiup dingin, dan rintik yang awalnya lembut berubah jadi hujan deras.
+
+            Semangat anak-anak yang tadinya meluap — seketika luntur.
+
+            Buku-buku disimpan lebih cepat, tas sudah di pundak, tapi langkah tertahan.
+
+            Semua pandangan serempak tertuju ke luar jendela.
+
+            Dari sinilah kenangan sederhana itu lahir.
+
+            Ada yang dengan gagahnya langsung menerobos hujan. Tak peduli seberapa deras, tak peduli seberapa basah, tak peduli besok bakal batuk pilek.
+
+            Ada yang lari karena terpaksa — disuruh menjemput adik, disuruh beli sesuatu, atau karena rumahnya memang dekat.
+
+            Ada juga yang menerobos karena ingin bernostalgia — ingin merasakan sensasi “mandi hujan” yang dulu jadi kenikmatan tersendiri.
+
+            Dan ada pula yang cuma pasrah, berdiri di bawah atap sambil berkata, “Ya udah deh, sekalian aja sekalian.”
+
+            Di depan kelas, berdirilah para siswa yang tak bisa menerima kenyataan.
+
+            Mereka memandang hujan deras dengan ekspresi penuh penyesalan, seolah langit sengaja mempermainkan nasib mereka.
+
+            Beberapa berdiri mematung, berharap hujan reda dalam lima menit — padahal semua tahu itu mustahil.
+
+            Mereka ragu, antara ingin menerobos atau menunggu, tapi tetap saja diam di tempat.
+
+            Ya, mereka seperti orang mati berdiri. 😆
+
+            Di depan jendela kelas, ada tipe lain — mereka yang sok-sok melankolis.
+
+            Menatap hujan sambil menopang dagu, seakan sedang mengenang masa lalu padahal palingan cuma mikir, “Tadi PR aku udah dikumpul belum, ya?”
+
+            Beberapa kelihatan seperti penyair gagal, padahal cuma bengong karena bosan.
+
+            Tapi tak semua murung.
+
+            Bagi sebagian anak, hujan justru adalah pesta kecil.
+
+            Lampu kelas dimatikan, suasana jadi temaram, dan mereka membentuk lingkaran kecil — bercerita tentang hal-hal aneh, mitos sekolah, atau gosip absurd tentang guru.
+
+            Tawa meledak di tengah suara hujan, membuat suasana yang dingin terasa hangat.
+
+            Di luar sana, di lapangan yang mulai tergenang, ada juga yang memilih bermain.
+
+            Mereka berlari, melompat, menendang bola di tengah genangan.
+
+            Ada yang sengaja berdansa di bawah hujan, ada yang seluncuran di lantai koridor seperti atlet dadakan.
+
+            Tak ada pemenang, tapi semua bahagia.
+
+            Hujan menjelang jam pulang sekolah memang ajaib.
+
+            Bagi sebagian orang, ia adalah siksaan — penghalang kebebasan.
+
+            Tapi bagi sebagian yang lain, ia adalah kebahagiaan kecil yang datang tiba-tiba.
+
+            Bukan hanya tentang air yang jatuh dari langit, tapi tentang kebersamaan, tawa spontan, dan rasa syukur sederhana karena masih bisa menikmati hari yang tak sempurna tapi berkesan.
+
+            Dan kini, di usia yang semakin dewasa, kita sadar—
+
+            tak semua hujan itu menyebalkan.
+
+            Beberapa justru membawa pulang kenangan yang tak pernah benar-benar kering
+`},
+            {id: 1, title: 'Memanggil Teman dengan Nama Bapaknya', meta: 'Bab 27', content: `
+            Entah siapa yang memulai tradisi ini,
+
+            tapi memanggil teman dengan nama bapaknya adalah salah satu bentuk kejahatan sosial paling lucu dan paling brutal di masa sekolah.
+
+            Awalnya cuma iseng.
+
+            Satu orang nyeletuk, “Eh, si Andi tuh anaknya Pak Joko kan?”
+
+            “Wah, iya tuh! Joko! Joko!”
+
+            Dan begitu keluar dari mulut satu orang,
+
+            nama bapak itu resmi jadi nama panggilan barunya — berlaku seumur sekolah.
+
+            Yang lucu, kadang temannya bukan marah, tapi malah ikut ngakak.
+
+            Tapi kalau bapaknya emang terkenal di kampung, wah, tamat sudah.
+
+            “Eh, anak Pak RT!”
+
+            “Woy, anak tukang cukur!”
+
+            “Wah, nih anaknya yang jual bakso depan masjid!”
+
+            Dan seketika, reputasi berubah total.
+
+            Belum lagi kalau bapaknya punya nama unik.
+
+            Nama bapak yang aneh itu kayak bahan bakar komedi tak terbatas.
+
+            Sekali dilontarkan, susah berhenti.
+
+            Mau disuruh diam pun percuma,
+
+            karena makin dilarang, makin jadi bahan ejekan.
+
+            Yang lebih parah, kalau guru sampai tahu.
+
+            “Kenapa kalian panggil dia Joko?”
+
+            Satu kelas langsung beku, lalu satu orang dengan polosnya jawab,
+
+            “Soalnya bapaknya namanya Pak Joko, Bu.”
+
+            Guru cuma bisa geleng-geleng, mungkin dalam hati,
+
+            “Dasar bocah.”
+
+            Tapi di balik semua kekonyolan itu,
+
+            anehnya, panggilan itu justru jadi tanda kedekatan.
+
+            Kalau udah akrab banget, nama bapak muncul otomatis,
+
+            kayak bentuk keakraban paling aneh tapi paling jujur.
+
+            Dan yang dipanggil pun lama-lama pasrah,
+
+            malah ikut ngeledek balik temannya pakai nama bapaknya juga.
+
+            “Dasar kamu, anaknya Pak Sumin!”
+
+            Sekarang, di usia segini,
+
+            kalau dipanggil nama bapak di grup reuni, rasanya bukan marah lagi.
+
+            Justru ketawa duluan,
+
+            karena sadar: panggilan itu bukan hinaan,
+
+            tapi kenangan — bahwa dulu,
+
+            kita pernah punya masa ketika lelucon sekonyol itu bisa membuat seluruh kelas tertawa sampai guru masuk
+`},
+            {id: 1, title: 'Ketika Jamkos Adalah Puncak Kebahagiaan', meta: 'Bab 28', content: `
+            “Woy! Bu Siti nggak masuk hari ini, dan beliau juga nggak nitip tugas!”
+
+            Seketika, satu kelas meledak.
+
+            Sorak-sorai pecah seperti stadion yang baru mencetak gol di menit akhir.
+
+            Ada yang berteriak “YES!” sambil meninju udara.
+
+            Ada yang langsung naik ke kursi, menari-nari tanpa irama.
+
+            Ada yang sigap memanggil teman-teman circlenya untuk nongkrong di belakang kelas.
+
+            Ada yang rebahan di lantai, menjadikan tas sebagai bantal.
+
+            Dan tentu, selalu ada satu orang yang refleks lari ke kantin — padahal baru aja disuruh jangan. 😆
+
+            Jamkos — dua suku kata yang mampu menciptakan kebahagiaan massal dalam waktu sekejap.
+
+            Padahal cuma satu atau dua jam kosong, tapi efeknya seperti liburan kecil yang tak terencana.
+
+            Waktu terasa melambat, suasana terasa bebas, dan semua orang mendadak jadi lebih hidup.
+
+            Tak ada suara guru, tak ada catatan di papan tulis, tak ada tugas tiba-tiba — hanya tawa, cerita, dan kebersamaan yang sederhana tapi terasa mewah.
+
+            Lucunya, saat itu kita tak pernah sadar bahwa kebahagiaan semurni itu akan sulit ditemukan lagi.
+
+            Kita hanya menikmati, tanpa tahu bahwa nanti, momen seperti ini akan kita rindukan.
+
+            Sekarang, di perkuliahan, “jamkos” punya arti yang berbeda.
+
+            Begitu tahu dosen nggak masuk, bukan tawa yang muncul — tapi keluhan.
+
+            Ada yang misuh karena sudah menempuh perjalanan belasan kilometer hanya untuk mendapati kelas kosong.
+
+            Ada yang kecewa karena merasa rugi, “Udah bayar mahal, tapi ngga ngajar juga.”
+
+            Ada yang bahkan tetap duduk di kelas, menatap layar ponsel dengan tatapan kosong — bukan karena sedih, tapi karena tak tahu harus bahagia atau kesal.
+
+            Dulu, jam kosong adalah kebebasan.
+
+            Sekarang, jam kosong adalah kehilangan arah.
+
+            Semakin dewasa, semakin kita sadar: ternyata yang membuat bahagia dulu bukan waktu yang kosong,
+
+            melainkan hidup yang belum terlalu penuh beban
+`},
+            {id: 1, title: 'Senam SKJ Jum’at Pagi', meta: 'Bab 29', content: `
+            Jumat pagi di sekolah selalu punya suasana aneh.
+
+            Udara belum panas, tapi lapangan udah penuh sama manusia setengah sadar.
+
+            Yang datang dengan semangat cuma segelintir — sisanya masih berjuang melawan kantuk dan rasa malas.
+
+            Tapi mau nggak mau, semua harus turun ke lapangan.
+
+            Karena hari itu bukan hari biasa,
+
+            hari itu adalah hari Senam SKJ.
+
+            Begitu peluit dibunyikan, musik khas “1, 2, 3, 4!” mulai terdengar dari speaker tua yang suaranya cempreng setengah mati.
+
+            Instruktur berdiri di depan, paling semangat, dengan gerakan sempurna,
+
+            sementara murid-murid di belakang cuma ikut setengah hati.
+
+            Ada yang tangannya nggak sampai, ada yang ketinggalan tempo dua detik,
+
+            dan ada yang cuma berdiri sambil ngeliatin burung lewat di atas kepala.
+
+            Setiap sekolah pasti punya satu guru olahraga yang super niat,
+
+            yang bakal marah kalau ada yang malas gerak.
+
+            “Yang di belakang itu, tangannya mana?!”
+
+            Padahal yang di belakang cuma ngangkat tangan sedikit lalu turun lagi.
+
+            Yang penting gerak, bukan niat.
+
+            Di sisi lain, ada geng siswa cowok yang niatnya bukan buat senam,
+
+            tapi buat observasi lapangan.
+
+            Ngeliat cewek-cewek kelas sebelah senam jadi motivasi tersendiri.
+
+            Sementara itu, geng cewek juga nggak kalah — mereka sibuk ngetawain temannya yang salah gerak atau rambutnya nyangkut di karet seragam.
+
+            Beberapa orang bahkan punya misi tersendiri:
+
+            ada yang datang cuma buat absen lalu kabur ke kantin,
+
+            ada yang ngumpet di toilet pura-pura sakit perut,
+
+            dan ada yang dengan niat tinggi bawa handuk di leher biar keliatan “atletik,”
+
+            padahal keringetan aja nggak.
+
+            Saat lagu terakhir diputar, semua berasa kayak habis lari maraton.
+
+            Yang semangat lega karena bisa istirahat,
+
+            yang malas juga lega karena pura-puranya udah selesai.
+
+            Dan di akhir acara, selalu ada satu kalimat yang muncul:
+
+            “Senam SKJ memang menyehatkan!”
+
+            Padahal setengah dari peserta aja nggak ikut gerak beneran.
+
+            Lucunya, sekarang kalau denger lagu SKJ di video nostalgia,
+
+            tubuh ini refleks ikut goyang sedikit.
+
+            Kayak otot masih punya memori sendiri:
+
+            memori tentang lapangan berdebu,
+
+            tentang gerakan yang salah arah,
+
+            dan tentang pagi-pagi yang dimulai dengan keharusan — tapi berakhir dengan tawa.
+`},
+            {id: 1, title: 'Sekolompok Full Cowo', meta: 'Bab 30', content: `
+            “Woy, tugasnya dikumpul hari ini ya?”
+“Hah? tugas apa?”
+“Tugas yang minggu lalu, yang kata bu Diah!”
+“Bu Diah yang mana?”
+“Ya Allah ini orang sekolah di mana sih.”
+
+Begitulah kira-kira awal setiap pertemuan kelompok kami.
+
+Isinya full cowo. Tanpa satu pun perempuan yang bisa jadi penengah, jadi hasilnya? chaos.
+
+Dari lima orang, cuma satu yang bener-bener ngerti tugasnya, satu yang sok ngerti, satu yang cuma bisa ngetik, satu yang sibuk main HP, dan satu lagi... sibuk ngomentarin semua tapi nggak nyumbang apa-apa.
+
+Rapat pertama biasanya dimulai dengan serius.
+
+Laptop dibuka, kertas disiapkan, dan pemimpin kelompok (yang ditunjuk tanpa musyawarah) mulai ngomong,
+
+“Jadi guys, kita harus bagi tugas biar cepat.”
+
+Tapi belum lima menit, obrolan udah berubah arah:
+
+“Eh, tau nggak, si Rina kemarin jalan sama siapa?”
+“Seriusan? Gue kira dia jadian sama si Edo.”
+“Wah fix Edo ditikung!”
+
+Dan akhirnya tugas itu terabaikan selama satu jam berikutnya.
+
+Kalau udah mentok, selalu ada kalimat sakti yang keluar:
+
+“Udah lah, kita kerjain di rumah gue aja, nanti sekalian bakar-bakar.”
+
+Padahal nggak ada bahan bakar, nggak ada daging, nggak ada progress juga.
+
+Cuma ada Indomie, gitar, dan obrolan ngalor-ngidul sampai tengah malam.
+
+Ada momen di mana satu orang bener-bener kerja, sementara yang lain ngeliatin doang sambil bilang,
+
+“Ya bener tuh, lanjut, lanjut,”
+
+padahal nggak ngerti apa-apa.
+
+Dan pas udah selesai, semuanya nulis nama di lembar tugas dengan bangga —
+
+seolah-olah kontribusinya seimbang.
+
+Tapi yang paling lucu tuh waktu presentasi.
+
+Satu kelompok cowo yang dari luar keliatan percaya diri,
+
+tapi begitu disuruh maju, saling dorong ke depan kayak main catur manusia.
+
+Akhirnya yang maju malah yang paling nggak ngerti isi materi.
+
+“Baik, jadi... ehmmm... gini ya bu...”
+
+Langsung disusul bisikan dari belakang,
+
+“Paragraf dua, halaman tiga... yang bawah... bawah lagi... nah itu.”
+
+Setelah presentasi selesai, semua langsung nyorakin,
+
+“YEAH KITA SELAMAT!”
+
+Padahal nilainya pasti pas-pasan, tapi yang penting hidup dulu.
+
+Lucunya, entah gimana, kelompok cowo selalu punya chemistry aneh:
+
+nggak rapi, nggak efisien, tapi selesai juga — walau penuh luka, kebohongan, dan fotokopian.
+
+Sebuah kelompok yang nggak tahu apa itu struktur, tapi tahu betul kapan waktunya bercanda.
+
+Dan mungkin, tanpa sadar, itulah bentuk paling jujur dari kerja sama:
+
+asal bareng, ya udah
+`},
+            {id: 1, title: 'Tipe-X dan Seni Mengukir Meja', meta: 'Bab 31', content: `
+            Tipe-X — benda kecil, putih, dan seringnya tanpa tutup.
+
+            Ia hadir bukan untuk memperbaiki nilai ujian, tapi untuk menutupi dosa kecil di lembar tugas.
+
+            Namun, bagi sebagian besar siswa, fungsi Tipe-X jauh lebih luas daripada sekadar menghapus kesalahan.
+
+            Ia adalah alat seni sejuta umat.
+
+            Awalnya sih wajar, buat menutup tulisan yang salah.
+
+            Tapi lama-lama, garis-garisnya meluas.
+
+            Ada yang menggambar bunga di pojok buku, ada yang membuat jalur balapan di meja,
+
+            dan yang paling klasik — menulis nama gebetan lalu menutupinya dengan Tipe-X, biar kalau disuruh maju nggak malu.
+
+            Tapi setelah kering, malah dikasih spidol biar makin jelas.
+
+            Logika siapa coba?
+
+            Setiap kelas pasti punya satu orang yang Tipe-X-nya habis duluan padahal belum UTS.
+
+            Dia rela meniup ujungnya, mengguncangnya, bahkan mencongkel roll-nya supaya bisa dipakai sedikit lagi.
+
+            Dan kalau sudah habis, muncul kalimat sakti:
+
+            “Bro, minjem Tipe-X dong, dikit aja.”
+
+            Yang ‘dikit aja’ itu akhirnya satu halaman.
+
+            Bau Tipe-X juga khas — tajam, bikin pening, tapi entah kenapa semua orang mau nyium dulu sebelum dipakai.
+
+            Ada sensasi bangga tersendiri saat hasilnya mulus, putih sempurna tanpa bekas tinta.
+
+            Ada juga rasa kesal luar biasa kalau lapisannya malah sobek dan bikin kertas bolong.
+
+            Tapi ya, justru dari situlah muncul karya-karya aneh di meja dan buku.
+
+            Dan entah kenapa, setiap kelas di Indonesia seolah punya tradisi yang sama:
+
+            di salah satu meja, pasti ada “karya agung tak bermoral” — gambar alat kelamin hasil kreativitas anonim.
+
+            Kadang cuma coretan dua detik, kadang dibuat dengan presisi tinggi seperti hasil ujian seni rupa.
+
+            Ada yang cuma garis, ada yang dikasih efek 3D, bahkan ada yang disertai tanda tangan “by Adit 2012.”
+
+            Fenomena ini lintas generasi. Dari era kapur tulis sampai proyektor LCD, karya itu tetap lestari.
+
+            Guru pasti tahu, tapi pura-pura nggak lihat — karena kalau ditegur, besok malah nambah dua.
+
+            Biasanya Tipe-X dipakai untuk “sensor” darurat karya itu,
+
+            tapi alih-alih menutupi, malah bikin kontras lebih jelas.
+
+            Akhirnya meja jadi pameran: ada bunga, nama gebetan, jalur balapan,
+
+            dan di tengahnya... hasil keisengan universal itu.
+
+            Sekarang, mungkin semua tugas sudah digital.
+
+            Tak ada lagi bau menyengat Tipe-X di ruang kelas,
+
+            tak ada lagi yang meniup ujung roll-nya biar keluar sedikit lagi,
+
+            tak ada lagi meja penuh coretan absurd yang anehnya bisa bikin kangen.
+
+            Lucunya, dari sekian banyak alat tulis, justru benda kecil itulah
+
+            yang paling jujur menggambarkan masa sekolah kita:
+
+            penuh kesalahan, penuh keisengan, tapi tetap berusaha diperbaiki —
+
+            meski kadang caranya… aneh banget.
+`},
+            {id: 1, title: 'Guru Killer', meta: 'Bab 32', content: `
+            Setiap sekolah pasti punya satu.
+
+            Satu sosok yang membuat seluruh kelas tiba-tiba hening hanya karena suara langkahnya terdengar dari ujung koridor.
+
+            Dialah — sang guru killer.
+
+            Entah siapa yang pertama kali memberi gelar itu.
+
+            Padahal kalau dipikir-pikir, beliau cuma tegas.
+
+            Cuma sedikit lebih keras dari biasanya.
+
+            Tapi bagi anak sekolah, ketegasan itu sudah cukup untuk dijadikan legenda.
+
+            Setiap kali beliau masuk kelas, jantung langsung berdetak tak karuan.
+
+            Tak ada yang berani menunduk terlalu dalam,
+
+            karena justru itu akan dianggap mencurigakan.
+
+            Tak ada pula yang berani menatap mata beliau terlalu lama,
+
+            karena takut disuruh maju ke papan tulis tanpa alasan.
+
+            Suasana kelas berubah seperti ruang interogasi.
+
+            Buku tulis yang tadi berantakan mendadak jadi rapi.
+
+            Anak yang biasanya ribut langsung berubah jadi makhluk paling alim di dunia.
+
+            Yang paling lucu, bahkan siswa yang dikenal paling nakal pun,
+
+            mendadak punya prinsip hidup baru: “jangan cari gara-gara dulu.”
+
+            Namun yang aneh, sekeras apapun beliau dulu,
+
+            sekarang sosok itu justru paling sering kita kenang.
+
+            Kita tertawa saat mengingat bagaimana beliau marah hanya karena tidak membawa penggaris.
+
+            Kita rindu saat mengingat bagaimana beliau memanggil nama kita dengan nada tinggi tapi penuh perhatian.
+
+            Dulu kita takut,
+
+            sekarang kita justru berterima kasih.
+
+            Karena tanpa sadar, lewat ketegasannya,
+
+            kita belajar tanggung jawab, disiplin, dan rasa malu pada kesalahan sendiri.
+
+            Lucu, ya?
+
+            Yang dulu kita anggap sebagai mimpi buruk,
+
+            sekarang justru jadi bagian paling hangat dalam ingatan masa sekolah. 
+`},
+            {id: 1, title: 'Razia Rambut', meta: 'Bab 33', content: `
+            Hari itu semua cowok mendadak jadi religius.
+
+            Bukan karena sadar dosa, tapi karena tahu, hari ini adalah razia rambut.
+
+            Pagi-pagi sudah ada kabar bocor dari anak OSIS:
+
+            “Eh, nanti jam istirahat BK muter ke tiap kelas.”
+
+            Langsung seluruh ekosistem sekolah berubah.
+
+            Semua cowok mendadak jadi hair stylist.
+
+            Ada yang ngelus rambut kayak lagi zikir, ada yang sibuk nutupin poni pakai air wudhu,
+
+            dan ada yang dengan tenang bilang,
+
+            “Udah aman kok,” padahal belakangnya udah kayak ekor kuda.
+
+            Ruang kelas berubah jadi salon dadakan.
+
+            Sisiran pinjam sana-sini, ada yang pake lem, ada yang pake minyak goreng.
+
+            Yang penting rambutnya bisa “nempel” di jidat, biar keliatan pendek.
+
+            Yang agak ekstrem, rela nyukur di WC pake gunting kertas — hasilnya?
+
+            Bukan rapi, tapi kayak korban tawuran.
+
+            Begitu guru BK masuk, semua langsung menunduk,
+
+            seolah ada malaikat maut yang lagi muter absen.
+
+            Satu per satu disuruh berdiri, kepala ditarik ke atas,
+
+            “Ini udah kayak siapa? tentara nggak, santri juga nggak.”
+
+            Yang lain menahan tawa, tapi sekaligus takut gilirannya tiba.
+
+            Suara mesin cukur portabel mulai terdengar.
+
+            “Cekrekkk…” — satu suara yang bisa bikin mental runtuh.
+
+            Setelah dirazia, kelas berubah jadi museum kepala aneh.
+
+            Ada yang belang, ada yang pitak di tengah,
+
+            ada yang setengah botak tapi masih maksa dibilang “fade.”
+
+            Yang paling tragis, hasil cukuran nggak rata tapi justru disyukuri,
+
+            karena artinya bisa pulang lebih cepat.
+
+            Padahal, kalau dipikir, yang dirazia itu bukan cuma rambut.
+
+            Tapi juga kepercayaan diri, harga diri, dan kadang... gengsi cowok di depan gebetannya yang satu sekolah.
+
+            Tapi ya sudahlah — besok juga tumbuh lagi.
+
+            Dan minggu depan?
+
+            Rambutnya panjang lagi,
+
+            razia datang lagi,
+
+            dan drama ini berulang lagi.
+
+            Entah sampai kapan, tapi setiap generasi sekolah kayaknya memang butuh razia rambut.
+
+            Bukan buat menegakkan disiplin,
+
+            tapi buat menjaga kenangan bahwa dulu…
+
+            perjuangan cowok bukan cuma soal nilai,
+
+            tapi juga soal mempertahankan gaya rambut dari tangan-tangan kejam guru BK.
+`},
+            {id: 1, title: 'Putih Merah, Putih Biru, Putih Abu', meta: 'Bab 34', content: `
+            Tiga warna, tiga masa, tiga versi dari diri yang sama.
+
+            Putih merah — masa di mana kita tak tahu apa-apa tapi merasa tahu segalanya.
+
+            Putih biru — masa di mana kita mulai tahu segalanya tapi pura-pura tak peduli.
+
+            Putih abu — masa di mana kita sadar bahwa dunia tak sesederhana itu, tapi sudah telanjur masuk terlalu dalam.
+
+            Warna-warna itu saksi dari setiap perubahan diri.
+
+            Seragam yang dulu kita kenakan dengan bangga,
+
+            sekarang hanya tergantung di lemari, berdebu, dan kekecilan.
+
+            Namun setiap kali melihat anak sekolah berjalan beramai-ramai di pinggir jalan,
+
+            ada perasaan aneh di dada — campuran antara iri, rindu, dan sedikit getir.
+
+            Putih merah… masa di mana PR terasa seperti beban paling berat di dunia.
+
+            Padahal cuma disuruh menulis huruf tegak bersambung.
+
+            Masa di mana upacara hari Senin terasa seperti ujian ketahanan hidup.
+
+            Tapi di sela-selanya, kita menemukan dunia kecil yang sangat kita rindukan —
+
+            bel istirahat, jajan cilok, kejar-kejaran, dan coret-coret buku teman cuma karena bosan.
+
+            Putih biru… masa di mana ego mulai tumbuh dan pertemanan mulai diuji.
+
+            Masa di mana kita mulai paham makna gengsi, mulai ingin terlihat keren,
+
+            mulai ingin dianggap “beda.”
+
+            Tugas bukan lagi tentang nilai, tapi tentang siapa yang paling cepat selesai.
+
+            Cinta pertama datang di masa ini, entah berakhir bahagia atau sekadar lewat tanpa pamit.
+
+            Lalu putih abu — masa di mana semuanya terasa seperti klimaks dari cerita panjang.
+
+            Kita belajar tentang cita-cita, tentang perpisahan, tentang kebingungan.
+
+            Kita tertawa lebih keras, tapi menangis lebih diam.
+
+            Kita berusaha terlihat santai, padahal dalam hati takut setengah mati menghadapi dunia yang menunggu setelah kelulusan.
+
+            Dan akhirnya, seragam itu tak lagi kita kenakan.
+
+            Kita menggantinya dengan pakaian bebas — tapi anehnya, rasanya justru terpenjara.
+
+            Bebas tapi bingung mau ke mana.
+
+            Tak ada lagi jam pelajaran, tapi justru waktu terasa lebih sempit.
+
+            Putih merah, putih biru, putih abu.
+
+            Dulu cuma warna kain, sekarang jadi warna kenangan.
+
+            Semuanya masih sama… kecuali kita yang sudah tak di sana lagi.
+`},
+            {id: 1, title: 'Sebelum Mengenal Cinta', meta: 'Bab 35', content: `
+            Alangkah damainya hari-hari itu—
+
+            hari di mana berinteraksi dengan lawan jenis tak memerlukan banyak pertimbangan.
+
+            Jika ingin bermain, ya tinggal bermain saja.
+
+            Tak perlu memikirkan bagaimana perasaannya, tak perlu mencemaskan pandangan orang, tak perlu menimbang apa-apa.
+
+            Semuanya sederhana, alami, dan jujur.
+
+            Hanya karena ingin berbagi tawa, bukan karena ingin memiliki.
+
+            Sebelum mengenal cinta, dunia terasa lebih ringan.
+
+            Kita tak tahu apa itu baper, tak mengenal patah hati, tak pernah berpikir soal siapa yang “lebih dulu menyukai.”
+
+            Yang kita tahu, semua teman adalah teman, dan tawa tidak pernah terasa canggung.
+
+            Dan mungkin, tanpa kita sadari, masa-masa itulah bentuk paling murni dari kedamaian hati.
+
+            Lalu… datanglah masa di mana semuanya jadi rumit.
+
+            Kini, sekadar menatap pun bisa salah arti.
+
+            Sekadar berbicara bisa disalahpahami.
+
+            Bahkan sekadar bercanda pun bisa menimbulkan gosip yang melelahkan.
+
+            Semuanya terasa seperti medan ranjau sosial, di mana setiap langkah bisa disalah tafsirkan.
+
+            Dulu kita bermain karena ingin bermain, sekarang kita menahan diri karena takut disalah sangka.
+
+            Dalam diri, kita tahu: mungkin kita belum pantas untuk menggapai cinta.
+
+            Namun kesadaran itu sering bertabrakan keras dengan kenyataan di sekitar.
+
+            Setiap hari kita melihat muda-mudi berdua di taman, di kafe, di jalan raya, bergandengan tangan, berpelukan tanpa malu.
+
+            Sebagian sekadar mencari kebahagiaan, sebagian lainnya mungkin hanya mengikuti arus.
+
+            Dan di antara pemandangan itu, kita bertanya dalam hati:
+
+            apakah aku yang terlalu kuno, atau dunia yang terlalu terburu-buru?
+
+            Kini, persahabatan antara laki-laki dan perempuan seakan kehilangan kesederhanaannya.
+
+            Selalu ada anggapan: pasti salah satu punya rasa.
+
+            Padahal, dulu tidak serumit itu.
+
+            Dulu, duduk berdampingan tak perlu penjelasan,
+
+            tertawa bersama tak perlu pembelaan.
+
+            Rasa suka, rasa cinta, rasa ingin memiliki—semuanya memang manusiawi.
+
+            Tapi di zaman ini, godaannya datang lebih cepat dari kesadaran.
+
+            Setiap hari telinga kita dijejali kalimat yang sama:
+
+            “Cari pacar sono!”
+“Masa udah segini belum punya?”
+“Kenapa sih nggak nyoba dulu?”
+
+Kita tahu tidak semuanya salah, tapi kita juga tahu tidak semuanya benar.
+
+Masalahnya, sering kali kita kalah oleh rasa ingin diakui, bukan oleh cinta itu sendiri.
+
+Dan ketika gagal, yang tersisa hanyalah penyesalan: hati yang retak, semangat yang turun, dan waktu yang hilang sia-sia.
+
+Hari-hari yang seharusnya bisa kita isi dengan belajar, berkarya, dan menenangkan diri,
+
+malah berputar di dalam lingkaran cinta yang tak berujung.
+
+Kita kehilangan arah tanpa sadar, sibuk mencari seseorang yang belum tentu tahu ke mana harus pulang.
+
+Lalu siapa yang harus disalahkan?
+
+Bukan orang lain.
+
+Bukan cinta.
+
+Bukan dunia yang terlalu cepat berubah.
+
+Jawabannya tetap sama: diri kita sendiri.
+
+Karena kitalah yang memberi cinta ruang terlalu besar,
+
+hingga lupa memberi ruang pada diri sendiri untuk tumbuh.
+`},
+
+{id: 1, title: 'Cinta Kedua', meta: 'Bab 36', content: `
+Siapakah dia?
+
+Bisa-bisanya mencuri hati yang tengah lengah ini.
+
+Padahal dia hanya orang biasa—
+
+tapi lihai sekali caranya membuat dunia ikut berputar setiap kali namanya disebut.
+
+Aku bahkan tak tahu sejak kapan mulai memikirkannya.
+
+Mungkin sejak senyumnya muncul tanpa izin di sela pikiranku yang penat,
+
+atau mungkin sejak tatapannya singgah terlalu lama di mataku yang gugup.
+
+Apakah aku bisa memilikinya?
+
+Entahlah—tak ada yang tahu jawabannya kalau tak dicoba.
+
+Tapi satu hal yang pasti:
+
+aku tak ingin sekadar menatap punggungnya lagi.
+
+Hei… tunggu aku.
+
+Biar aku jatuh cinta,
+
+sekali lagi. 
+`},
+{id: 1, title: 'Saat Pertama Menggenggam Tangannya', meta: 'Bab 37', content: `
+
+Entah kenapa, jantungku kala itu berdetak lebih cepat dari biasanya.
+
+Bukan karena lari, bukan karena takut,
+
+tapi karena jarak antara tanganku dan tangannya tinggal sejengkal.
+
+Kami duduk berdampingan di bangku panjang belakang sekolah —
+
+tempat yang dulunya cuma jadi saksi obrolan acak antar teman.
+
+Hari itu berbeda.
+
+Aku lupa apa yang kami bicarakan, tapi aku masih ingat betul udara sore yang lembut,
+
+angin yang menggoyang dedaunan,
+
+dan gemuruh kecil di dada yang terasa seperti genderang perang.
+
+Lalu, tanpa pikir panjang,
+
+tanganku bergerak pelan.
+
+Entah karena keberanian atau kebodohan,
+
+entah karena benar-benar ingin, atau hanya karena takut kehilangan kesempatan.
+
+Saat jariku menyentuh jemarinya, dunia mendadak senyap.
+
+Waktu berhenti sejenak,
+
+dan seluruh suara di sekitar hilang,
+
+menyisakan degup jantungku yang memekakkan telinga.
+
+Tangannya hangat.
+
+Kecil, tapi cukup untuk membuat seluruh tubuhku kehilangan arah.
+
+Aku tidak tahu apakah ia juga merasakannya,
+
+tapi ia tidak menarik tangannya.
+
+Ia hanya diam, menunduk, tersenyum kecil —
+
+dan dari senyum itu, aku tahu:
+
+ia pun gugup, sama sepertiku.
+
+Tidak ada kata-kata romantis,
+
+tidak ada janji, tidak ada “aku suka kamu.”
+
+Hanya dua tangan yang saling menggenggam,
+
+dalam diam yang terasa seperti lagu paling indah di dunia.
+
+Aku ingat setelah itu kami berjalan bersama menuju gerbang sekolah.
+
+Langkah kami pelan, seakan tidak ingin sore itu berakhir.
+
+Dan meski setelahnya banyak hal berubah,
+
+banyak jarak tercipta,
+
+banyak perasaan yang perlahan meredup —
+
+momen itu tetap hidup,
+
+di antara kenangan masa muda yang paling jujur dan polos.
+
+Kini, ketika aku mengingatnya,
+
+aku tidak lagi tersipu, tidak juga menyesal.
+
+Aku hanya tersenyum —
+
+karena dari genggaman kecil itu, aku belajar
+
+bahwa cinta tidak selalu tentang memiliki,
+
+tapi tentang merasakan sesuatu untuk pertama kali —
+
+dan menyimpannya baik-baik,
+
+sebagai pengingat bahwa aku pernah berani untuk jujur pada hatiku sendiri.
+`},
+{id: 1, title: 'Mengerjakan PR di Kelas Pagi Hari', meta: 'Bab 38', content: `Pagi-pagi di sekolah bukan cuma tentang upacara atau absen,
+
+tapi juga tentang drama besar bernama PR belum dikerjain.
+
+Suasana kelas yang harusnya tenang malah berubah jadi pasar malam.
+
+Ada yang menulis cepat sambil berdiri,
+
+ada yang fotokopi PR temen pake pensil biar keliatan beda,
+
+ada yang teriak panik,
+
+“BRO, PINJEM BUKU CATATAN MU CEPETTTTTT!!!”
+
+Mereka yang sudah mengerjakan PR jadi manusia paling berkuasa di dunia.
+
+Mereka duduk santai, membuka buku pelan-pelan,
+
+sambil bilang dengan nada sok bijak,
+
+“nih, cepet tapi jangan sama persis ya.”
+
+Padahal tahu, nanti tetap ketahuan.
+
+Yang paling niat, biasanya bawa kalkulator strategi:
+
+1.	Nyalin baris ganjil.
+
+2.	Ganti angka sedikit.
+
+3.	Tambahin coretan biar keliatan kayak salah tapi niat.
+
+Kreativitasnya tinggi, tapi semua hasilnya tetap sama — nilai 70 bareng-bareng.
+
+Guru datang jam 07.00, tapi adrenalin udah naik sejak 06.45.
+
+Lima belas menit yang paling tegang di dunia.
+
+Kertas terbang, pena rebutan, dan satu orang jadi kurir antar jawaban.
+
+“Eh, udah belum, cepet, gurunya udah naik tangga!”
+
+Semuanya menulis dengan kecepatan cahaya, tapi tetap berdoa:
+
+“Ya Tuhan, semoga masih sempat sebelum bel.”
+
+Kadang guru masuk lebih cepat,
+
+langsung berkata, “Sekarang kumpulkan PR-nya.”
+
+Kelas mendadak hening, semua mata saling berpandangan,
+
+mencari siapa yang kira-kira paling berani maju duluan.
+
+Ada yang nekad pura-pura sakit perut,
+
+ada yang tiba-tiba ngelap meja biar keliatan sibuk,
+
+ada yang berdoa di dalam hati semoga guru lupa topik hari itu.
+
+Dan kalau akhirnya ketahuan belum ngerjain,
+
+reaksinya cuma satu:
+
+“Maaf, Bu, semalam mati lampu.”
+
+Padahal yang mati bukan listrik — tapi niat belajar.
+
+Lucunya, dari semua kekacauan itu,
+
+selalu ada tawa.
+
+Tawa karena sama-sama panik,
+
+sama-sama nyontek,
+
+sama-sama salah hitung,
+
+dan sama-sama lega saat guru akhirnya bilang,
+
+“Ya sudah, minggu depan kumpulkan ulang.”
+
+Mungkin cuma di masa sekolah,
+
+kita bisa ketawa di tengah ketakutan.
+
+Dan yang lebih lucu lagi —
+
+PR-nya tetap nggak dikerjain juga sampai minggu depan.
+`},
+{id: 1, title: 'Kursi Konseling Sekolah', meta: 'Bab 39', content: `Kursi itu... selalu punya reputasi yang aneh di kalangan siswa.
+
+Dari jauh saja sudah bisa dikenali: warna kayunya pucat, sandarannya agak miring, dan letaknya selalu di pojok ruangan yang sunyi.
+
+Sebuah kursi yang diam-diam dihindari semua orang.
+
+Kursi yang katanya “angker”, padahal ia cuma tempat bagi seseorang untuk belajar bicara.
+
+Ya, itulah kursi di ruang konseling sekolah.
+
+Kursi yang perannya amat vital, tapi sering disalahpahami.
+
+Bagi banyak siswa, duduk di sana berarti ketahuan berbuat salah, atau kena masalah.
+
+Padahal, kursi itu tidak pernah memanggil siapa pun untuk dihakimi—ia hanya menunggu seseorang datang membawa cerita.
+
+Aku masih ingat, waktu itu sekolahku baru saja punya guru BK baru, dan ruangannya juga baru direnovasi.
+
+Di minggu-minggu awal, ruangan itu sepi. Tak ada yang berani datang.
+
+Padahal, syarat masuk ke sana sederhana sekali: cukup bawa satu masalah, dan selesaikan bersama.
+
+Namun entah kenapa, siswa-siswa lebih memilih menumpuk beban mereka di dada masing-masing, ketimbang menaruhnya di kursi itu.
+
+Aku datang ke sana bukan karena punya masalah besar—jujur, aku datang karena iseng.
+
+Aku buat-buat alasan agar bisa ngobrol dengan guru BK yang baru itu.
+
+Kupikir, paling cuma duduk sebentar, basa-basi sedikit, lalu keluar.
+
+Tapi siapa sangka, dari keisengan itu aku malah menemukan sesuatu yang jauh lebih besar: ketenangan.
+
+Perlahan-lahan, kursi itu jadi tempat favoritku.
+
+Kursi yang semula aku anggap membosankan, ternyata punya daya sihir tersendiri.
+
+Setiap kali aku duduk di sana, ada perasaan seperti sedang menurunkan beban yang tak pernah kusadari beratnya.
+
+Aku belajar bahwa bicara itu juga bagian dari penyembuhan.
+
+Bahwa mendengar suaraku sendiri kadang lebih penting daripada mencari jawaban.
+
+Dari ruangan itu, aku belajar banyak hal yang tak pernah diajarkan di kelas.
+
+Tentang bagaimana menerima diri sendiri.
+
+Tentang bagaimana menata kekacauan di kepala tanpa harus berpura-pura kuat.
+
+Bahkan, keputusan tentang jurusan dan universitas yang kutempuh sekarang—semuanya berawal dari percakapan panjang di kursi itu.
+
+Ruang itu, guru itu, kursi itu... mereka jadi saksi bagaimana aku perlahan mengenal diriku sendiri.
+
+Sayang, tidak banyak yang merasakan hal serupa.
+
+Stigma negatif membuat siswa lain menjauh, seperti takut diketahui punya luka.
+
+Padahal, ruang konseling bukan tempat untuk dihukum, tapi tempat untuk dipulihkan.
+
+Kursi itu tidak pernah menilai siapa pun. Ia hanya menunggu, sabar, diam, tapi hangat—siapa pun yang berani duduk di sana akan tahu:
+
+kadang, yang kita butuhkan bukan solusi,
+
+tapi sekadar tempat untuk didengar.  
+`},
+{id: 1, title: 'Euforia Mencari Universitas', meta: 'Bab 40', content: `Semester akhir tiba.
+
+Sekolah mengumumkan siapa saja yang masuk daftar eligible.
+
+Ya, itu hanya daftar — bukan hasil kelulusan universitas — tapi rasanya? luar biasa.
+
+Ada yang terkejut melihat namanya tercantum, ada yang lesu karena tak masuk daftar, ada yang bersorak bahagia, bahkan ada yang sampai berpesta seolah dunia baru saja memberi restu.
+
+Sejak hari itu, gengsi perlahan naik, semangat membuncah.
+
+Setiap siswa berusaha membuktikan diri: bahwa mereka layak, bahwa mereka pantas mengenakan jaket almamater impian.
+
+Ruang kelas berubah jadi ruang diskusi penuh strategi; ada yang sibuk berkonsultasi dengan guru, ada yang mencari referensi jurusan, ada pula yang diam-diam belajar hingga larut.
+
+Waktu berjalan cepat.
+
+Hingga tibalah hari yang dinanti: pengumuman.
+
+Dan pada hari itu, bumi seakan berhenti berputar.
+
+Banyak hati yang patah.
+
+Banyak air mata yang jatuh.
+
+Dan banyak senyum yang tak bisa disembunyikan.
+
+Yang diterima, berlari ke orangtuanya sambil menahan tangis bahagia,
+
+sementara yang tidak, menatap layar ponselnya lama sekali —
+
+seakan berharap nama mereka akan muncul jika di-refresh sekali lagi.
+
+Hari itu terasa seperti seleksi alam.
+
+Ada yang masih teguh, berjanji akan mencoba lagi,
+
+dan ada yang diam-diam menyerah karena tak lagi percaya diri.
+
+Namun perjuangan belum usai.
+
+Pagi, siang, sore, malam — semua terasa singkat karena hanya diisi belajar.
+
+Tak sedikit yang mengorbankan waktu, tenaga, bahkan biaya demi satu hal: kesempatan kedua.
+
+Rasa takut dan harap bercampur jadi satu, menekan dada setiap kali hari ujian makin dekat.
+
+Lalu tibalah minggu tes.
+
+Ratusan soal menunggu di depan mata.
+
+Ada yang mengerjakan dengan yakin, ada yang gemetar, ada pula yang menulis asal karena sudah tak tahu lagi harus bagaimana.
+
+Tiga jam terasa seperti tiga menit —
+
+dan begitu selesai, ruang ujian berubah jadi ruang penuh napas panjang dan wajah kosong.
+
+Kemudian datang lagi masa menunggu.
+
+Hari pengumuman kedua tiba...
+
+Dan seperti deja vu, cerita bahagia dan duka kembali berulang.
+
+Yang berhasil, seakan dunia menunduk memberi hormat.
+
+Yang gagal, merasa langit ikut runtuh bersamanya.
+
+Beberapa memilih berhenti di situ,
+
+bukan karena malas, tapi karena tenaga dan semangat mereka sudah terkuras habis.
+
+Namun, ada pula yang tetap melangkah — mencoba sekali lagi,
+
+meski entah berapa malam telah mereka habiskan untuk mengejar harapan yang sama.
+
+Sampai akhirnya... pengumuman ketiga datang.
+
+Ada yang menangis bahagia karena akhirnya semua perjuangan terbayar lunas.
+
+Ada pula yang kembali terdiam, menatap layar tanpa suara,
+
+menerima kenyataan pahit untuk kesekian kalinya.
+
+Kita pernah berada di sana.
+
+Ada yang beruntung sejak percobaan pertama,
+
+ada yang baru mendapat hasil di kesempatan terakhir,
+
+dan ada pula yang tak pernah mendengar namanya disebut di mana pun.
+
+Namun waktu membuktikan satu hal:
+
+bahwa gagal bukan berarti kalah,
+
+dan diterima bukan berarti selesai.
+
+Karena pada akhirnya, bukan universitas yang menentukan masa depan kita,
+
+tapi seberapa besar kita belajar dari perjuangan itu.
+`},
+{id: 1, title: 'Pertemuan-Pertemuan Terakhir', meta: 'Bab 41', content: `Ujian akhir telah selesai.
+
+Anehnya, tidak semua merasa senang.
+
+Tak seperti ujian-ujian sebelumnya, kali ini tidak ada teriakan lega, tidak ada sorak kemenangan.
+
+Yang ada hanyalah keheningan dan gemetar halus di dada—menyadari bahwa ini mungkin hari terakhir mereka duduk di bangku sekolah.
+
+Tidak akan ada lagi pelajaran baru untuk dipelajari.
+
+Tidak akan ada lagi guru yang masuk membawa setumpuk kertas.
+
+Tidak akan ada lagi ujian menanti.
+
+Yang tersisa hanyalah waktu yang perlahan berjalan menuju satu hal: pengumuman kelulusan.
+
+Dan anehnya, jeda menuju hari itu terasa begitu panjang sekaligus terlalu cepat.
+
+Setiap orang mendadak panik, bukan karena nilai, tapi karena waktu yang menipis.
+
+Sekolah yang dulu mereka datangi setiap hari, ruang kelas yang dulu jadi tempat pertemuan tanpa rencana—tiba-tiba terasa jauh.
+
+Dindingnya masih sama, tapi suasananya sudah berbeda: seperti tahu bahwa sebentar lagi, semuanya akan benar-benar berakhir.
+
+Sadar momen itu takkan kembali, seseorang membuka grup chat kelas, mengetik pesan sederhana:
+
+“Ngumpul yuk, terakhir kali sebelum lulus.”
+
+Dan pesan itu seakan menyadarkan semuanya.
+
+Kalimat-kalimat yang dulu sukar diucapkan, yang selama ini hanya tersimpan di dada, mulai bermunculan.
+
+Ada yang meminta maaf, ada yang berterima kasih, ada yang hanya mengirim stiker karena tak tahu harus berkata apa.
+
+Tapi semuanya tahu—kata-kata hari itu bukan basa-basi,
+
+itu adalah cara paling lembut manusia berpamitan.
+
+Mereka mulai mencari wajah-wajah yang dulu berjasa,
+
+guru yang pernah marah tapi sebenarnya peduli,
+
+teman yang dulu sering ribut tapi diam-diam berarti.
+
+Satu per satu mereka temui, saling menepuk bahu, saling mengucap doa.
+
+Tak ada upacara resmi, tak ada naskah perpisahan,
+
+hanya pelukan, genggaman tangan, dan keheningan yang lebih keras dari tangisan.
+
+Tak ada yang menyangka, masa yang dulu begitu dinanti saat kecil—masa “bebas dari sekolah”—
+
+justru berubah menjadi panggung air mata.
+
+Hari-hari terakhir itu berjalan pelan, seolah waktu sengaja memperlambat langkahnya agar semua orang bisa mengucap selamat tinggal dengan layak.
+
+Jam-jam terakhir diisi dengan tawa yang bergetar,
+
+menit-menit terakhir diisi dengan pelukan,
+
+dan detik-detik terakhir… hanya keheningan,
+
+karena semua tahu, inilah pertemuan terakhir sebagai siswa.
+
+Dan begitulah—setiap akhir selalu datang tanpa benar-benar siap.
+
+Tapi di situlah indahnya:
+
+karena kalau semua bisa diulang, mungkin kita tak akan benar-benar menghargainya.
+
+`},
+{id: 1, title: 'Hari Terakhir Sekolah', meta: 'Bab 42', content: `
+Wah, tidak terasa.
+
+Setelah dua belas tahun mengenakan seragam — dari merah berganti biru, dari biru berganti abu — besok adalah hari terakhir kita menyebut diri sebagai siswa.
+
+Dulu, saat masih memakai putih-merah, kita sering bermimpi ingin cepat-cepat lulus.
+
+Katanya, sekolah itu tidak enak.
+
+Orang dewasa terlihat lebih bebas: bisa pergi ke mana saja, tak ada yang mengatur, tak ada PR, tak ada guru yang marah.
+
+Kita percaya, hidup setelah sekolah pasti lebih menyenangkan.
+
+Tapi sekarang, ketika seragam kita sudah putih abu, justru hati ini menolak keras kedatangan hari itu.
+
+Hari terakhir sekolah — hari yang tak ingin kita temui, tapi tahu pasti akan datang.
+
+Rasanya ingin berteriak,
+
+“Tolong, tambahkan kelas 13! Satu tahun lagi saja, kami janji takkan bosan belajar!”
+
+Andai saja kita tak pernah tahu betapa mencekamnya kehidupan setelah sekolah, mungkin kita akan lebih siap.
+
+Tak ada lagi bel yang menandai jam istirahat, tak ada lagi guru yang menegur, tak ada lagi ruang kelas tempat semua hal dimulai.
+
+Yang tersisa hanya dunia luas yang menunggu — tak sabar menagih kedewasaan yang dulu kita bangga-banggakan.
+
+Hari itu, kita saling berjanji akan tetap bertemu, apapun yang terjadi.
+
+Kita bersumpah bahwa perpisahan hanyalah formalitas, bukan akhir.
+
+Tapi waktu punya cara lucu untuk menguji janji manusia.
+
+Beberapa dari kita menepati, sebagian lupa, sebagian terlalu sibuk untuk sekadar mengingat.
+
+Masih ingatkah kau, podium tempat kita berdiri berdesakan,
+
+menahan panas demi satu foto bersama?
+
+Wajah-wajah itu tertawa tanpa sadar bahwa itu adalah tawa terakhir dalam satu ruang yang sama.
+
+Kita saling menepuk bahu, saling mengucap selamat,
+
+tanpa tahu — mungkin itu adalah kata terakhir yang sempat kita ucapkan satu sama lain.
+
+Kini, bertahun-tahun kemudian, kenangan itu datang tanpa permisi.
+
+Ruang kelas yang kosong terasa masih bergema oleh tawa lama.
+
+Kursi, meja, papan tulis—semuanya sudah berganti,
+
+tapi bayangan kita di sana masih tetap sama: muda, polos, dan belum tahu apa-apa.
+
+Hai... ke mana perginya kalian?
+
+Aku masih di sini,
+
+menunggu di tempat biasa kita bertemu.
+
+Bukan karena aku tak mau maju,
+
+tapi karena sebagian dari diriku masih tertinggal di sana —
+
+di hari terakhir sekolah,
+
+di antara tawa yang belum sempat berpamitan. 
+`},
+{id: 1, title: 'Menyadari Genre Hidup yang Telah Berubah', meta: 'Bab 43', content: `Sulit diterima, sulit diakui, tapi begitulah kenyataannya: genre hidup kita telah berubah.
+
+Dulu semuanya terasa ringan, penuh tawa, penuh warna.
+
+Sekarang… yah, masih sama warnanya — hanya saja tone-nya sudah lebih gelap, lebih realistis, dan kadang terasa terlalu serius untuk disebut hiburan.
+
+Dulu, hidup kita bergenre komedi — banyak kelucuan, banyak tawa, sering kali tanpa alasan.
+
+Sekarang, masih komedi juga… hanya saja kita yang jadi bahan lawakannya.
+
+Kadang lucu, kadang miris — bedanya tipis.
+
+Dulu, hidup kita bergenre action.
+
+Main ke sana kemari, kejar layangan, manjat pohon, kabur dari guru piket.
+
+Sekarang pun masih action — hanya saja aksinya untuk bertahan hidup.
+
+Bukan lagi melompat pagar sekolah, tapi melompati deadline.
+
+Bukan lagi kejar layangan, tapi kejar target.
+
+Dan sama-sama bikin ngos-ngosan.
+
+Dulu, hidup kita penuh drama.
+
+Tapi dramanya sederhana — rebutan kursi depan, salah paham dengan teman, atau cemburu karena sahabat main sama orang lain.
+
+Sekarang pun masih drama, hanya saja alurnya lebih panjang dan konfliknya lebih kompleks.
+
+Pemerannya makin banyak, naskahnya makin berat, dan penontonnya... cuma diri sendiri.
+
+Dulu, ada sedikit thriller.
+
+Adegan-adegan tak terduga seperti disuruh maju ke depan kelas tanpa persiapan, atau ketahuan bolos jam olahraga.
+
+Sekarang pun masih thriller, tapi intensitasnya beda.
+
+Surat panggilan kerja, nilai yang belum keluar, tagihan akhir bulan — semuanya punya unsur kejutan dan deg-degan tersendiri.
+
+Plot twist-nya kadang datang dari arah yang tak pernah kita duga.
+
+Dulu, hidup juga punya sentuhan horor.
+
+Kita takut pada hantu, gelap, atau suara langkah tengah malam.
+
+Sekarang, kita masih takut — tapi bukan pada makhluk tak kasat mata.
+
+Yang menyeramkan kini justru: notifikasi bank, pengumuman sidang, atau pesan “kita perlu bicara.”
+
+Ternyata horor yang paling nyata adalah kehidupan itu sendiri.
+
+Dan tentu, dulu hidup kita adalah adventure.
+
+Petualangan kecil keliling desa, menjelajah sawah, bermain di sungai, bersepeda ke tempat yang belum pernah didatangi.
+
+Sekarang pun masih adventure, tapi skalanya berubah.
+
+Kita menjelajah kota, provinsi, bahkan negara — bukan untuk bermain, tapi untuk mencari arti hidup dan tempat berpijak.
+
+Genre-nya memang masih sama,
+
+tapi sutradaranya sudah berbeda: dulu dunia, sekarang waktu.
+
+Dan kita? Masih aktor yang sama,
+
+hanya saja kini kita sadar:
+
+filmnya ternyata bukan sekadar hiburan —
+
+tapi perjalanan yang harus kita mainkan dengan sepenuh hati,
+
+meski adegannya kadang terlalu nyata untuk ditertawakan. 
+`},
+{id: 1, title: 'Saat Menyadari Kitalah yang Harus Menyetir', meta: 'Bab 44', content: `Dulu, kita selalu duduk di kursi penumpang.
+
+Kadang di depan, kadang di belakang.
+
+Tak pernah benar-benar peduli ke mana arah kendaraan berjalan,
+
+selama kita bisa melihat pemandangan, sambil makan jajanan yang dibeli di pinggir jalan.
+
+Ayah menyetir dengan tenang, ibu sibuk mengingatkan arah,
+
+sementara kita bebas memandangi langit sore lewat jendela.
+
+Kalau capek, ya tinggal tidur. Kalau bosan, tinggal tanya,
+
+“Yah, kapan nyampenya?” — pertanyaan klasik yang entah kenapa, selalu keluar tiap lima menit.
+
+Dulu, hidup terasa mudah.
+
+Tak perlu tahu seberapa jauh perjalanan,
+
+tak perlu tahu seberapa banyak bensin yang harus diisi,
+
+tak perlu tahu arah pulang — karena selalu ada yang tahu,
+
+selalu ada yang menyetir.
+
+Tapi waktu berjalan.
+
+Sekarang, tangan ini yang memegang setirnya.
+
+Sekarang, mata ini yang harus awas terhadap rambu dan arah.
+
+Sekarang, kita yang harus tahu kapan menepi, kapan menyalip,
+
+dan kapan berhenti sebentar untuk memastikan arah masih benar.
+
+Dulu, duduk di kursi penumpang terasa membosankan.
+
+Sekarang, justru terasa mewah.
+
+Karena di kursi itu, kita bisa menikmati perjalanan tanpa beban,
+
+tanpa takut salah jalan, tanpa takut menabrak,
+
+dan tanpa perlu berpura-pura kuat.
+
+Kadang, di tengah macet, kita pengen berhenti dan ganti posisi.
+
+Biar bisa duduk di belakang lagi, tidur sebentar,
+
+biar ada lagi suara lembut yang bilang,
+
+“nggak apa-apa, kamu istirahat dulu, biar Ayah yang nyetir.”
+
+Tapi kita tahu, kursi itu sudah tak lagi untuk kita.
+
+Sekarang kita bukan penumpang,
+
+kita adalah pengemudi — dari kendaraan, dari hidup, dari nasib kita sendiri.
+
+Lucunya, kita dulu ingin cepat dewasa supaya bisa nyetir.
+
+Dan sekarang, kita nyetir sambil berharap,
+
+“andaikan bisa balik ke kursi belakang —
+
+yang dulu terasa sempit, tapi ternyata paling nyaman.”
+`},
+{id: 1, title: 'Mungkin Ada Masa Lalu yang Tak Saya Ingat', meta: 'Bab 45', content: `Jika aku tak pernah menengok kembali ke masa lalu, mungkin aku takkan pernah tahu betapa berharga dan beruntungnya diriku sekarang.
+
+Bukan karena aku bergelimang harta, bukan karena wajahku rupawan, atau karena fisikku sempurna,
+
+tapi karena dari ribuan hari yang telah kulalui—dengan segala tawa, luka, dan diamnya—semuanya telah mengantarkanku berdiri di sini, hari ini.
+
+Aku masih mengenang hari-hari yang dipenuhi permainan sederhana.
+
+Sore yang ramai oleh tawa anak-anak, bukan oleh notifikasi ponsel.
+
+Malam yang diterangi bintang, bukan layar-layar biru yang dingin.
+
+Waktu itu, dunia terasa lebih kecil tapi hati terasa lebih besar.
+
+Aku masih mengenang cinta keluarga besarku—ayah, ibu, kakek, nenek, kakak, adik, dan semua yang dulu selalu ada di meja makan.
+
+Dulu aku tak tahu bahwa semua perhatian kecil itu adalah bentuk cinta.
+
+Baru setelah waktu berjalan jauh, aku menyadarinya: cinta memang tidak selalu diucapkan, kadang hanya perlu diingat.
+
+Aku masih mengenang masa sekolah:
+
+masa di mana setiap genre kehidupan muncul satu per satu—komedi, drama, aksi, bahkan sedikit horor dan thriller.
+
+Segala warna yang pernah kulalui di sana,
+
+suka duka yang dulu terasa berat, kini justru terasa hangat ketika dikenang.
+
+Namun di antara semua itu, ada hal yang sulit kuakui:
+
+lebih banyak masa yang telah memudar dari ingatan.
+
+Mungkin hal-hal kecil yang dulu kuanggap remeh,
+
+mungkin juga hal-hal besar yang kuabaikan karena tak siap menerimanya.
+
+Padahal, justru potongan-potongan itulah yang membentuk siapa diriku hari ini.
+
+Maaf untuk segala momen yang sengaja kulupakan.
+
+Maaf untuk segala momen yang dulu tak kuanggap berarti.
+
+Mereka semua tetaplah bagian dari diriku—
+
+hanya saja, beberapa kini memilih bersembunyi di tempat yang tak bisa kujangkau.
+
+Dan di masa mendatang,
+
+aku berjanji akan lebih menghargai setiap hal kecil yang terjadi,
+
+karena siapa tahu, kelak mereka juga akan hilang,
+
+dan hanya bisa kutemui lewat ingatan yang samar.
+
+Aku masih mengenal.
+
+Mungkin tidak sejelas dulu,
+
+tapi cukup untuk membuatku tersenyum
+
+sambil berbisik pada diri sendiri,
+
+“Terima kasih, masa lalu.”
+`},
+{id: 1, title: 'Segalanya Masih Sama, Kecuali Kita', meta: 'Bab 46', content: `Aku pernah kembali ke tempat-tempat lama.
+
+Tempat di mana dulu aku tertawa tanpa alasan,
+
+tempat di mana waktu terasa lambat,
+
+tempat di mana aku merasa dunia hanya sejauh pandangan mata.
+
+Rumah itu masih berdiri di sana.
+
+Halamannya masih dipenuhi pohon yang sama.
+
+Bangku kayu di teras masih tetap ada — meski catnya mulai pudar, meski suaranya kini lebih berderit.
+
+Bahkan udara sore di sana masih beraroma sama: campuran tanah, angin, dan kenangan.
+
+Tapi rasanya berbeda.
+
+Bukan karena rumah itu berubah, bukan pula karena pohonnya berkurang.
+
+Melainkan karena aku sudah tidak sama lagi.
+
+Dulu, aku datang dengan tawa.
+
+Sekarang, aku datang dengan diam.
+
+Dulu, aku berlari tanpa beban.
+
+Sekarang, setiap langkah rasanya seperti menyeberangi waktu.
+
+Aku menyapa beberapa orang yang masih di sana,
+
+mereka tersenyum — hangat, ramah, tapi juga asing.
+
+Aku ingin bertanya, “Masih ingat aku?”
+
+Tapi bibirku tak tega, karena mungkin yang sebenarnya kulupakan adalah mereka, bukan sebaliknya.
+
+Segalanya masih sama.
+
+Jalan itu masih berdebu di siang hari dan beraroma tanah setelah hujan.
+
+Langitnya masih jingga di sore hari,
+
+dan suara azan magrib masih terdengar lembut dari surau kecil di ujung gang.
+
+Namun, di antara semua yang masih sama itu,
+
+ada satu hal yang berubah: kita.
+
+Kita yang dulu tak sabar menunggu dewasa, kini justru ingin menukar segalanya untuk bisa kembali.
+
+Kita yang dulu berlari di bawah hujan, kini hanya menatapnya dari balik jendela.
+
+Kita yang dulu menangis karena hal-hal kecil, kini justru menahan tangis untuk hal-hal yang jauh lebih besar.
+
+Lucu, ya?
+
+Dulu kita ingin cepat besar agar bisa menentukan hidup sendiri,
+
+dan sekarang, kita diam-diam ingin kembali jadi anak kecil yang tak perlu menentukan apa-apa.
+
+Waktu berjalan tanpa pernah menoleh,
+
+dan kita — manusia yang terus berubah — hanya bisa menoleh ke belakang sambil tersenyum getir.
+
+Bukan untuk menyesali, tapi untuk berterima kasih,
+
+karena ternyata, dari segala hal yang berubah,
+
+kita masih diberi kesempatan untuk mengingat.
+
+Segalanya memang masih sama,
+
+kecuali kita —
+
+yang kini lebih tahu bahwa tidak semua yang berubah perlu disesali,
+
+dan tidak semua yang tetap sama akan selalu bisa kita miliki.
+`},
+
+
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const state = { currentPage: 0, fontSize: 1, layout: 'double', theme: 'light', isMobile: window.innerWidth <= 768 };
+            const el = {
+                body: document.body, book: document.getElementById('book'), pageLeft: document.getElementById('page-left'), pageRight: document.getElementById('page-right'),
+                leftContent: document.getElementById('left-content'), rightContent: document.getElementById('right-content'), pageIndicator: document.getElementById('page-indicator'),
+                currentChapterTitle: document.getElementById('current-chapter-title'), tocList: document.getElementById('toc-list'), notesTitle: document.getElementById('notes-title'),
+                noteList: document.getElementById('note-list'), noteInput: document.getElementById('note-input'),
+                mobileToolbar: document.querySelector('.mobile-toolbar'), mobilePanel: document.getElementById('mobile-panel'),
+                mobilePanelTitle: document.getElementById('mobile-panel-title'), mobilePanelContent: document.getElementById('mobile-panel-content')
+            };
+            
+            function formatContentToHTML(rawText = '') {
+                if (rawText.trim().startsWith('<')) { return rawText; }
+                return rawText.trim().split(/\n\s*\n/).map(p => `<p>${p.trim().replace(/\n/g, '<br>')}</p>`).join('');
+            }
+
+            function renderBook() {
+                if (state.isMobile) state.layout = 'single';
+                el.book.dataset.layout = state.layout;
+
+                if (state.layout === 'single') {
+                    const currentChapter = chapters[state.currentPage] || { id: -1, meta: '', title: '', content: '' };
+                    el.rightContent.innerHTML = `<div class="meta">${currentChapter.meta}</div><div class="title">${currentChapter.title}</div>${formatContentToHTML(currentChapter.content)}`;
+                    el.leftContent.innerHTML = '';
+                    el.rightContent.classList.toggle('cover-page', currentChapter.id === 0);
+                    const displayedChapter = currentChapter;
+                    el.pageIndicator.textContent = `${displayedChapter.id || 1} / ${chapters.length - 1}`;
+                    el.currentChapterTitle.textContent = displayedChapter.title ? `${displayedChapter.meta} - ${displayedChapter.title}` : 'Sampul Depan';
+                } else {
+                    const leftPageIndex = state.currentPage;
+                    const rightPageIndex = state.currentPage + 1;
+                    const leftChapter = chapters[leftPageIndex] || { id: -1, meta: '', title: '', content: '' };
+                    const rightChapter = chapters[rightPageIndex] || { id: -1, meta: '', title: '', content: '' };
+                    el.leftContent.innerHTML = `<div class="meta">${leftChapter.meta}</div><div class="title">${leftChapter.title}</div>${formatContentToHTML(leftChapter.content)}`;
+                    el.rightContent.innerHTML = `<div class="meta">${rightChapter.meta}</div><div class="title">${rightChapter.title}</div>${formatContentToHTML(rightChapter.content)}`;
+                    el.leftContent.classList.toggle('cover-page', leftChapter.id === 0);
+                    el.rightContent.classList.toggle('cover-page', rightChapter.id === 0);
+                    const displayedChapter = rightChapter.id > 0 ? rightChapter : leftChapter;
+                    el.pageIndicator.textContent = `${displayedChapter.id || 1} / ${chapters.length - 1}`;
+                    el.currentChapterTitle.textContent = displayedChapter.title ? `${displayedChapter.meta} - ${displayedChapter.title}` : 'Sampul Depan';
+                }
+                
+                updateActiveTOC(); 
+                loadNotes();
+                el.pageLeft.classList.remove('flipped'); 
+                el.pageRight.classList.remove('flipped');
+            }
+            
+            function renderTOC(container, filter = '') {
+                container.innerHTML = '';
+                chapters.slice(1).filter(c => c.title.toLowerCase().includes(filter.toLowerCase())).forEach(chapter => {
+                    const item = document.createElement('div');
+                    item.className = 'toc-item';
+                    item.dataset.chapterIndex = chapters.indexOf(chapter);
+                    item.innerHTML = `<strong>${chapter.title}</strong><span>${chapter.meta}</span>`;
+                    container.appendChild(item);
+                });
+                updateActiveTOC();
+            }
+
+            function updateActiveTOC(){
+                document.querySelectorAll('.toc-item').forEach(item => {
+                    const chapterIndex = parseInt(item.dataset.chapterIndex);
+                    let isActive = (state.layout === 'single')
+                        ? chapterIndex === state.currentPage
+                        : (chapterIndex === state.currentPage || chapterIndex === state.currentPage + 1);
+                    item.classList.toggle('active', isActive);
+                });
+            }
+
+            function goToPage(pageIndex) {
+                const maxPage = (state.layout === 'double') ? chapters.length - 2 : chapters.length - 1;
+                const newPage = Math.max(0, Math.min(pageIndex, maxPage));
+                if (newPage !== state.currentPage) {
+                    if (state.layout === 'double' && !state.isMobile) {
+                         const direction = newPage > state.currentPage ? 'right' : 'left';
+                         if(direction === 'right') el.pageLeft.classList.add('flipped');
+                         else if(direction === 'left') el.pageRight.classList.add('flipped');
+                    }
+                    setTimeout(() => { 
+                        state.currentPage = newPage; 
+                        renderBook(); 
+                    }, (state.layout === 'double' && !state.isMobile) ? 500 : 0);
+                }
+            }
+
+            function handleTOCClick(e) {
+                const item = e.target.closest('.toc-item');
+                if (item) {
+                    let chapterIndex = parseInt(item.dataset.chapterIndex);
+                    let targetPage;
+                    if (state.layout === 'double' && !state.isMobile) {
+                        targetPage = (chapterIndex % 2 !== 0) ? chapterIndex - 1 : chapterIndex;
+                    } else {
+                        targetPage = chapterIndex;
+                    }
+                    goToPage(targetPage);
+                    if (state.isMobile) el.mobilePanel.classList.remove('active');
+                }
+            }
+            
+            function handleSettingsClick(e){
+                const action = e.target.dataset.action; if (!action) return;
+                const group = e.target.closest('.setting-group'); if (group) { group.querySelectorAll('.setting-btn').forEach(btn => btn.classList.remove('active')); e.target.classList.add('active'); }
+                const fontSizes = [0.9, 1, 1.15]; if(action === 'font-decrease') state.fontSize = Math.max(0, state.fontSize - 1); if(action === 'font-reset') state.fontSize = 1; if(action === 'font-increase') state.fontSize = Math.min(2, state.fontSize + 1);
+                if (action.startsWith('font-')) { document.querySelectorAll('.page-content').forEach(pc => pc.style.fontSize = `${fontSizes[state.fontSize]}em`); }
+                if(action.startsWith('layout-') && !state.isMobile) { state.layout = action.split('-')[1]; el.book.dataset.layout = state.layout; goToPage(0); }
+                if(action.startsWith('theme-')) { state.theme = action.split('-')[1]; el.body.classList.toggle('light-theme', state.theme === 'light'); }
+                saveSettings();
+            }
+
+            function checkMobile() {
+                state.isMobile = window.innerWidth <= 768;
+                const layoutSetting = document.querySelector('.layout-setting');
+                if(state.isMobile) {
+                    state.layout = 'single';
+                    if (layoutSetting) layoutSetting.style.display = 'none';
+                } else {
+                    if (layoutSetting) layoutSetting.style.display = 'flex';
+                }
+                renderBook();
+            }
+
+            // --- EVENT LISTENERS ---
+            function handleNav(direction) {
+                let step = (state.layout === 'double' && !state.isMobile) ? 2 : 1;
+                let newPage = (direction === 'next') ? state.currentPage + step : state.currentPage - step;
+                goToPage(newPage);
+            }
+
+            document.getElementById('prev-btn').addEventListener('click', () => handleNav('prev'));
+            document.getElementById('next-btn').addEventListener('click', () => handleNav('next'));
+            document.getElementById('mobile-prev-btn').addEventListener('click', () => handleNav('prev'));
+            document.getElementById('mobile-next-btn').addEventListener('click', () => handleNav('next'));
+
+            el.tocList.addEventListener('click', handleTOCClick);
+            document.getElementById('toc-search').addEventListener('input', (e) => renderTOC(el.tocList, e.target.value));
+            document.querySelector('.tab-buttons').addEventListener('click', (e) => { if (e.target.matches('.tab-btn')) { document.querySelectorAll('.tab-btn, .tab-content').forEach(el => el.classList.remove('active')); e.target.classList.add('active'); document.getElementById(e.target.dataset.tab).classList.add('active'); } });
+            document.querySelector('#tab-settings').addEventListener('click', handleSettingsClick);
+            
+            document.getElementById('mobile-prev-btn').addEventListener('click', () => goToPage(state.currentPage - 1));
+            document.getElementById('mobile-next-btn').addEventListener('click', () => goToPage(state.currentPage + 1));
+
+            el.mobileToolbar.addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn');
+                if(btn && btn.dataset.panel) {
+                    el.mobilePanel.classList.add('active');
+                    let contentHTML = '';
+                    switch(btn.dataset.panel) {
+                        case 'toc':
+                            el.mobilePanelTitle.textContent = 'Daftar Isi';
+                            el.mobilePanelContent.innerHTML = `<input type="search" id="mobile-toc-search" placeholder="Cari bab..."><div id="mobile-toc-list"></div>`;
+                            renderTOC(document.getElementById('mobile-toc-list'));
+                            document.getElementById('mobile-toc-list').addEventListener('click', handleTOCClick);
+                            document.getElementById('mobile-toc-search').addEventListener('input', (e) => renderTOC(document.getElementById('mobile-toc-list'), e.target.value));
+                            break;
+                        case 'notes':
+                            el.mobilePanelTitle.textContent = 'Catatan';
+                            el.mobilePanelContent.innerHTML = `<h3 style="margin:0; margin-bottom: 8px;" id="mobile-notes-title"></h3><div id="mobile-note-list" style="flex:1; overflow:auto;"></div><textarea id="mobile-note-input" placeholder="Tulis..."></textarea><button class="btn" id="mobile-save-note" style="align-self: flex-end; margin-top:8px;">Simpan</button>`;
+                            document.getElementById('mobile-notes-title').textContent = el.notesTitle.textContent;
+                            document.getElementById('mobile-note-list').innerHTML = el.noteList.innerHTML;
+                            document.getElementById('mobile-note-input').value = el.noteInput.value;
+                            document.getElementById('mobile-save-note').addEventListener('click', () => { el.noteInput.value = document.getElementById('mobile-note-input').value; document.getElementById('save-note').click(); loadNotes(); });
+                            break;
+                        case 'settings':
+                             el.mobilePanelTitle.textContent = 'Pengaturan';
+                             el.mobilePanelContent.innerHTML = document.getElementById('tab-settings').innerHTML;
+                             el.mobilePanelContent.addEventListener('click', handleSettingsClick);
+                             break;
+                    }
+                }
+            });
+            document.getElementById('close-panel-btn').addEventListener('click', () => el.mobilePanel.classList.remove('active'));
+
+            function notesKey() { return `ruangbaca_notes_ch_${state.currentPage}`; }
+            function loadNotes() {
+                const notes = JSON.parse(localStorage.getItem(notesKey()) || '[]');
+                const currentChap = chapters[state.currentPage];
+                const noteTitle = `Catatan untuk: ${currentChap?.title || 'Sampul'}`;
+                el.notesTitle.textContent = noteTitle;
+                el.noteList.innerHTML = notes.length ? '' : '<p style="color:var(--text-secondary)">Belum ada catatan.</p>';
+                notes.forEach(note => {
+                    const noteEl = document.createElement('div');
+                    noteEl.className = 'note-item';
+                    noteEl.innerHTML = `<div class="meta"><span>${new Date(note.date).toLocaleString('id-ID')}</span></div><p>${note.text.replace(/\n/g, '<br>')}</p>`;
+                    el.noteList.appendChild(noteEl);
+                });
+            }
+            document.getElementById('save-note').addEventListener('click', () => {
+                const text = el.noteInput.value.trim();
+                if (!text) return;
+                const notes = JSON.parse(localStorage.getItem(notesKey()) || '[]');
+                notes.unshift({ text, date: new Date() });
+                localStorage.setItem(notesKey(), JSON.stringify(notes));
+                el.noteInput.value = '';
+                loadNotes();
+            });
+
+            function saveSettings() { localStorage.setItem('ruangbaca_settings', JSON.stringify({fontSize: state.fontSize, layout: state.layout, theme: state.theme})); }
+            function loadSettings() {
+                const settings = JSON.parse(localStorage.getItem('ruangbaca_settings'));
+                if (settings) {
+                    if(!state.isMobile || (state.isMobile && settings.layout === 'single')) {
+                         Object.assign(state, settings);
+                    }
+                    document.querySelector(`[data-action="theme-${state.theme}"]`)?.click();
+                    const fontBtn = document.querySelectorAll('[data-action^="font-"]')[state.fontSize];
+                    fontBtn?.click();
+                }
+            }
+            
+            document.getElementById('download-chapter').addEventListener('click', ()=>{
+                const chap = chapters[state.currentPage];
+                if(!chap || chap.id === 0) return alert("Tidak ada konten untuk diunduh di halaman ini.");
+                const blob = new Blob([`# ${chap.title}\n\n${chap.content.replace(/<[^>]*>?/gm, '')}`],{type:'text/plain'});
+                const a = document.createElement('a');
+                a.href=URL.createObjectURL(blob);
+                a.download=`${chap.title.replace(/[^a-z0-9]/gi,'_')}.txt`;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            });
+            
+            window.addEventListener('resize', checkMobile);
+            loadSettings();
+            checkMobile();
+            renderTOC(el.tocList);
+        });
+    </script>
+</body>
+</html>
